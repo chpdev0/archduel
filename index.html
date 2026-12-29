@@ -1028,6 +1028,8 @@
         const USD_TO_THB = 35;
         const LANG_STORAGE_KEY = 'archduel_lang';
         const GUEST_SESSION_KEY = 'archduel_guest_mode';
+        const SESSION_LOGIN_AT_KEY = 'archduel_session_login_at';
+        const SESSION_MAX_AGE_MS = 12 * 60 * 60 * 1000; // 12 ชั่วโมง
         let currentLang = 'th';
         let currentCurrency = 'THB';
 
@@ -1491,6 +1493,9 @@
         let currentOppAvatar = '';
         let onlineOppUserId = null;
         let arenaInitialized = false;
+        let sessionExpiryTimer = null;
+        let sessionCheckInterval = null;
+        let isExpiringSession = false;
 
         let playMode = 'solo'; // 'solo' | 'online'
         let currentMode = 'application';
@@ -1621,6 +1626,124 @@
         // =====================================================================
         // D.2 AUTHENTICATION HELPERS & UI SYNC
         // =====================================================================
+        function readStoredLoginAt(userId) {
+            try {
+                const raw = localStorage.getItem(SESSION_LOGIN_AT_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (
+                    parsed &&
+                    parsed.userId === userId &&
+                    typeof parsed.loginAt === 'number' &&
+                    Number.isFinite(parsed.loginAt) &&
+                    parsed.loginAt > 0 &&
+                    parsed.loginAt <= Date.now() + 5 * 60 * 1000
+                ) {
+                    return parsed.loginAt;
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        function saveLoginAt(userId, timestamp) {
+            if (!userId || !Number.isFinite(timestamp)) return;
+            try {
+                localStorage.setItem(SESSION_LOGIN_AT_KEY, JSON.stringify({ userId, loginAt: timestamp }));
+            } catch (e) {}
+        }
+
+        function clearLoginAt() {
+            try { localStorage.removeItem(SESSION_LOGIN_AT_KEY); } catch (e) {}
+        }
+
+        function getSessionLoginAt(session, forceFresh) {
+            if (!session || !session.user || !session.user.id) return null;
+            const userId = session.user.id;
+            if (forceFresh) {
+                const now = Date.now();
+                saveLoginAt(userId, now);
+                return now;
+            }
+            const stored = readStoredLoginAt(userId);
+            if (stored !== null) return stored;
+
+            const serverSignInMs = session.user.last_sign_in_at ? Date.parse(session.user.last_sign_in_at) : NaN;
+            if (Number.isFinite(serverSignInMs) && serverSignInMs > 0) {
+                saveLoginAt(userId, serverSignInMs);
+                return serverSignInMs;
+            }
+            const now = Date.now();
+            saveLoginAt(userId, now);
+            return now;
+        }
+
+        function isSessionExpired(session) {
+            const loginAt = getSessionLoginAt(session, false);
+            if (loginAt === null) return false;
+            return (Date.now() - loginAt) >= SESSION_MAX_AGE_MS;
+        }
+
+        function stopSessionWatchers() {
+            if (sessionExpiryTimer) { clearTimeout(sessionExpiryTimer); sessionExpiryTimer = null; }
+            if (sessionCheckInterval) { clearInterval(sessionCheckInterval); sessionCheckInterval = null; }
+        }
+
+        async function forceSessionExpiredLogout(client) {
+            if (isExpiringSession) return;
+            isExpiringSession = true;
+            isMatchActive = false;
+            stopSessionWatchers();
+            try { stopTimer(); stopSoloAiRival(); } catch (e) {}
+            if (arenaInitialized || realtimeChannel) {
+                try { leaveOnlineRoom(true); } catch (e) {}
+            }
+            clearLoginAt();
+            try { sessionStorage.removeItem(GUEST_SESSION_KEY); } catch (e) {}
+            const activeClient = client || initSupabaseClient();
+            if (activeClient) {
+                try { await activeClient.auth.signOut(); } catch (e) {}
+            }
+            redirectToLogin(
+                './login.html?session_expired=1',
+                currentLang === 'th'
+                    ? 'เซสชันหมดอายุอัตโนมัติ (เข้าสู่ระบบเกิน 12 ชั่วโมง) กรุณาเข้าสู่ระบบใหม่อีกครั้ง'
+                    : 'Session expired after 12 hours. Please sign in again.'
+            );
+        }
+
+        function checkActiveSessionExpiry() {
+            if (isGuestMode || !currentUser || isExpiringSession) return false;
+            let loginAt = readStoredLoginAt(currentUser.id);
+            if (loginAt === null) {
+                const serverSignInMs = currentUser.last_sign_in_at ? Date.parse(currentUser.last_sign_in_at) : NaN;
+                if (Number.isFinite(serverSignInMs) && serverSignInMs > 0) {
+                    loginAt = serverSignInMs;
+                    saveLoginAt(currentUser.id, serverSignInMs);
+                } else {
+                    return false;
+                }
+            }
+            if ((Date.now() - loginAt) >= SESSION_MAX_AGE_MS) {
+                forceSessionExpiredLogout(supabaseClient);
+                return true;
+            }
+            return false;
+        }
+
+        function startSessionExpiryWatcher(session) {
+            stopSessionWatchers();
+            const loginAt = getSessionLoginAt(session, false);
+            if (loginAt === null) return;
+            const remainingMs = SESSION_MAX_AGE_MS - (Date.now() - loginAt);
+            if (remainingMs <= 0) {
+                forceSessionExpiredLogout(supabaseClient);
+                return;
+            }
+            sessionExpiryTimer = setTimeout(() => { checkActiveSessionExpiry(); }, remainingMs);
+            // ตรวจซ้ำทุก 1 นาทีเผื่อกรณีเครื่อง Sleep / Hibernate แล้ว setTimeout ถูกหน่วง
+            sessionCheckInterval = setInterval(() => { checkActiveSessionExpiry(); }, 60 * 1000);
+        }
+
         function getCallsignStorageKey() {
             if (currentUser && currentUser.id) return 'archduel_callsign_' + currentUser.id;
             return 'archduel_guest_callsign';
@@ -1814,6 +1937,7 @@
         }
 
         async function continueGuestFromGate() {
+            stopSessionWatchers();
             try { sessionStorage.setItem(GUEST_SESSION_KEY, '1'); } catch (e) {}
             currentUser = null;
             isGuestMode = true;
@@ -1824,6 +1948,7 @@
         }
 
         function goToLoginPage() {
+            stopSessionWatchers();
             try { sessionStorage.removeItem(GUEST_SESSION_KEY); } catch (e) {}
             redirectToLogin('./login.html');
         }
@@ -1833,7 +1958,9 @@
                 goToLoginPage();
                 return;
             }
+            stopSessionWatchers();
             leaveOnlineRoom(true);
+            clearLoginAt();
             try { sessionStorage.removeItem(GUEST_SESSION_KEY); } catch (e) {}
             const client = initSupabaseClient();
             if (client) {
@@ -4312,19 +4439,33 @@
             }
 
             if (session && session.user) {
+                if (hasOAuthReturn) {
+                    getSessionLoginAt(session, true);
+                    try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
+                } else if (isSessionExpired(session)) {
+                    await forceSessionExpiredLogout(client);
+                    return false;
+                }
+
                 currentUser = session.user;
                 isGuestMode = false;
                 try { sessionStorage.removeItem(GUEST_SESSION_KEY); } catch (e) {}
-                if (hasOAuthReturn) {
-                    try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
-                }
 
-                // Listen for sign-out events in this or other tabs
-                client.auth.onAuthStateChange((event) => {
+                // Listen for sign-out / token-refresh events in this or other tabs
+                client.auth.onAuthStateChange((event, updatedSession) => {
                     if (event === 'SIGNED_OUT') {
-                        redirectToLogin('./login.html?logged_out=1');
+                        stopSessionWatchers();
+                        clearLoginAt();
+                        if (!isExpiringSession) {
+                            redirectToLogin('./login.html?logged_out=1');
+                        }
+                    } else if (event === 'TOKEN_REFRESHED' && updatedSession && updatedSession.user) {
+                        currentUser = updatedSession.user;
+                        checkActiveSessionExpiry();
                     }
                 });
+
+                startSessionExpiryWatcher(session);
 
                 currentUserDefaultName = extractProfileName(currentUser);
                 currentUserAvatar = extractProfileAvatar(currentUser);
@@ -4379,6 +4520,10 @@
 
                 window.addEventListener('resize', () => {
                     if (!document.getElementById('showdownModal').classList.contains('hidden')) populateShowdownContent();
+                });
+
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden) checkActiveSessionExpiry();
                 });
 
                 loadRecentAiNames();

@@ -300,11 +300,15 @@
         const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_l8n_CXCsUjpubcGyKWNwXg_vHZMg1iR';
         const LANG_STORAGE_KEY = 'archduel_lang';
         const GUEST_SESSION_KEY = 'archduel_guest_mode';
+        const SESSION_LOGIN_AT_KEY = 'archduel_session_login_at';
+        const SESSION_MAX_AGE_MS = 12 * 60 * 60 * 1000; // 12 ชั่วโมง
 
         let currentLang = 'th';
         let emailTab = 'signin';
         let activeView = 'main'; // 'main' | 'forgot' | 'recovery'
         let isRecoveryMode = false;
+        let isFreshSigningIn = false;
+        let isExpiringOnLogin = false;
         let supabaseClient = null;
 
         const I18N = {
@@ -406,6 +410,75 @@
                 }
             }
             return supabaseClient;
+        }
+
+        function readStoredLoginAt(userId) {
+            try {
+                const raw = localStorage.getItem(SESSION_LOGIN_AT_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (
+                    parsed &&
+                    parsed.userId === userId &&
+                    typeof parsed.loginAt === 'number' &&
+                    Number.isFinite(parsed.loginAt) &&
+                    parsed.loginAt > 0 &&
+                    parsed.loginAt <= Date.now() + 5 * 60 * 1000
+                ) {
+                    return parsed.loginAt;
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        function saveLoginAt(userId, timestamp) {
+            if (!userId || !Number.isFinite(timestamp)) return;
+            try {
+                localStorage.setItem(SESSION_LOGIN_AT_KEY, JSON.stringify({ userId, loginAt: timestamp }));
+            } catch (e) {}
+        }
+
+        function clearLoginAt() {
+            try { localStorage.removeItem(SESSION_LOGIN_AT_KEY); } catch (e) {}
+        }
+
+        function getSessionLoginAt(session) {
+            if (!session || !session.user || !session.user.id) return null;
+            const userId = session.user.id;
+            const stored = readStoredLoginAt(userId);
+            if (stored !== null) return stored;
+
+            const serverSignInMs = session.user.last_sign_in_at ? Date.parse(session.user.last_sign_in_at) : NaN;
+            if (Number.isFinite(serverSignInMs) && serverSignInMs > 0) {
+                saveLoginAt(userId, serverSignInMs);
+                return serverSignInMs;
+            }
+            const now = Date.now();
+            saveLoginAt(userId, now);
+            return now;
+        }
+
+        function isSessionExpired(session) {
+            const loginAt = getSessionLoginAt(session);
+            if (loginAt === null) return false;
+            return (Date.now() - loginAt) >= SESSION_MAX_AGE_MS;
+        }
+
+        async function expireSessionOnLoginPage(client) {
+            if (isExpiringOnLogin) return;
+            isExpiringOnLogin = true;
+            clearLoginAt();
+            try { sessionStorage.removeItem(GUEST_SESSION_KEY); } catch (e) {}
+            if (client) {
+                try { await client.auth.signOut(); } catch (e) {}
+            }
+            showAlert(
+                currentLang === 'th'
+                    ? 'เซสชันหมดอายุอัตโนมัติ (เข้าสู่ระบบเกิน 12 ชั่วโมง) กรุณาเข้าสู่ระบบใหม่อีกครั้ง'
+                    : 'Session expired after 12 hours. Please sign in again.',
+                'info'
+            );
+            document.getElementById('sessionCheckOverlay').classList.add('hidden');
         }
 
         function syncCardHeaderForView() {
@@ -596,6 +669,8 @@
                 return;
             }
             setBusy(true);
+            isFreshSigningIn = true;
+            clearLoginAt();
             try {
                 try { sessionStorage.removeItem(GUEST_SESSION_KEY); } catch (e) {}
                 const { error } = await client.auth.signInWithOAuth({
@@ -606,10 +681,12 @@
                     }
                 });
                 if (error) {
+                    isFreshSigningIn = false;
                     setBusy(false);
                     showAlert(translateAuthError(error), 'error');
                 }
             } catch (err) {
+                isFreshSigningIn = false;
                 setBusy(false);
                 showAlert(translateAuthError(err), 'error');
             }
@@ -629,6 +706,8 @@
             const displayName = document.getElementById('displayNameInput').value.trim();
 
             setBusy(true);
+            isFreshSigningIn = true;
+            clearLoginAt();
             try {
                 if (emailTab === 'signup') {
                     const { data, error } = await client.auth.signUp({
@@ -642,9 +721,11 @@
                     if (error) throw error;
 
                     if (data && data.session) {
+                        saveLoginAt(data.session.user.id, Date.now());
                         redirectToApp();
                         return;
                     }
+                    isFreshSigningIn = false;
                     // Check if Supabase returned obfuscated existing user (identities empty)
                     if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
                         showAlert(
@@ -666,11 +747,14 @@
                     const { data, error } = await client.auth.signInWithPassword({ email, password });
                     if (error) throw error;
                     if (data && data.session) {
+                        saveLoginAt(data.session.user.id, Date.now());
                         redirectToApp();
                         return;
                     }
+                    isFreshSigningIn = false;
                 }
             } catch (err) {
+                isFreshSigningIn = false;
                 showAlert(translateAuthError(err), 'error');
             } finally {
                 setBusy(false);
@@ -711,13 +795,19 @@
             const newPass = document.getElementById('newPasswordInput').value;
             const btn = document.getElementById('updatePassBtn');
             btn.disabled = true;
+            isFreshSigningIn = true;
+            clearLoginAt();
             try {
-                const { error } = await client.auth.updateUser({ password: newPass });
+                const { data, error } = await client.auth.updateUser({ password: newPass });
                 if (error) throw error;
+                if (data && data.user && data.user.id) {
+                    saveLoginAt(data.user.id, Date.now());
+                }
                 isRecoveryMode = false;
                 showAlert(currentLang === 'th' ? 'เปลี่ยนรหัสผ่านสำเร็จ กำลังเข้าเกม...' : 'Password updated! Entering arena...', 'ok');
                 setTimeout(() => redirectToApp(), 800);
             } catch (err) {
+                isFreshSigningIn = false;
                 showAlert(translateAuthError(err), 'error');
                 btn.disabled = false;
             }
@@ -762,7 +852,17 @@
             if (oauthErr) {
                 showAlert(decodeURIComponent(oauthErr.replace(/\+/g, ' ')), 'error');
                 try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
+            } else if (queryParams.get('session_expired') === '1') {
+                clearLoginAt();
+                showAlert(
+                    currentLang === 'th'
+                        ? 'เซสชันหมดอายุอัตโนมัติ (เข้าสู่ระบบเกิน 12 ชั่วโมง) กรุณาเข้าสู่ระบบใหม่อีกครั้ง'
+                        : 'Session expired after 12 hours. Please sign in again.',
+                    'info'
+                );
+                try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
             } else if (queryParams.get('logged_out') === '1') {
+                clearLoginAt();
                 showAlert(currentLang === 'th' ? 'ออกจากระบบเรียบร้อยแล้ว' : 'Signed out successfully.', 'info');
                 try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
             }
@@ -782,7 +882,14 @@
                     if (event === 'PASSWORD_RECOVERY') {
                         showRecoveryView();
                     } else if (event === 'SIGNED_IN' && session && !isRecoveryMode) {
-                        redirectToApp();
+                        if (isFreshSigningIn) {
+                            saveLoginAt(session.user.id, Date.now());
+                            redirectToApp();
+                        } else if (isSessionExpired(session)) {
+                            setTimeout(() => expireSessionOnLoginPage(client), 0);
+                        } else {
+                            redirectToApp();
+                        }
                     }
                 });
             } catch (e) {
@@ -793,6 +900,10 @@
                 const res = await client.auth.getSession();
                 const session = res && res.data ? res.data.session : null;
                 if (session && !isRecoveryMode && queryParams.get('mode') !== 'switch') {
+                    if (isSessionExpired(session)) {
+                        await expireSessionOnLoginPage(client);
+                        return;
+                    }
                     redirectToApp();
                     return;
                 }
