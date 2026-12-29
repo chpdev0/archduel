@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ArchDuel — เข้าสู่ระบบ (Sign In)</title>
+
+    <!-- Fonts: IBM Plex Sans Thai + Inter + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"IBM Plex Sans Thai"', 'Inter', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', '"IBM Plex Sans Thai"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+                    },
+                    colors: {
+                        canvas: '#0A0A0B',
+                        panel: '#111113',
+                        surface: '#18181B',
+                        hairline: '#27272A',
+                        player: '#3B82F6',
+                        rival: '#F43F5E'
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        html, body {
+            background-color: #0A0A0B;
+            color: #FAFAFA;
+            font-family: 'IBM Plex Sans Thai', 'Inter', system-ui, sans-serif;
+            line-height: 1.5;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .canvas-grid {
+            background-color: #0A0A0B;
+            background-image:
+                radial-gradient(circle, rgba(113, 113, 122, 0.24) 1px, transparent 1px),
+                linear-gradient(to right, rgba(39, 39, 42, 0.26) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(39, 39, 42, 0.26) 1px, transparent 1px);
+            background-size: 24px 24px, 120px 120px, 120px 120px;
+        }
+        .hero-glow {
+            background: radial-gradient(600px circle at 22% 28%, rgba(59, 130, 246, 0.14), transparent 60%),
+                        radial-gradient(500px circle at 82% 76%, rgba(16, 185, 129, 0.10), transparent 60%);
+        }
+    </style>
+</head>
+<body class="min-h-screen canvas-grid hero-glow text-zinc-100 flex flex-col">
+
+    <!-- Session Check Overlay (prevents flicker if already logged in) -->
+    <div id="sessionCheckOverlay" class="fixed inset-0 z-50 bg-canvas flex flex-col items-center justify-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-surface border border-hairline flex items-center justify-center">
+            <svg class="w-5 h-5 text-blue-400 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h6v6H4V7zm10 4h6v6h-6v-6zM10 10h4m-2-3v6" />
+            </svg>
+        </div>
+        <div id="checkingText" class="text-sm font-mono text-zinc-300">กำลังตรวจสอบสถานะการเข้าสู่ระบบ...</div>
+    </div>
+
+    <!-- Top Header -->
+    <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-2 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-panel border border-hairline flex items-center justify-center shadow">
+                <svg class="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h6v6H4V7zm10 4h6v6h-6v-6zM10 10h4m-2-3v6" />
+                </svg>
+            </div>
+            <div>
+                <div class="text-base font-extrabold tracking-tight text-zinc-50 leading-none">ArchDuel</div>
+                <div class="text-[11px] font-mono text-blue-300 mt-0.5">1v1 Architecture Arena</div>
+            </div>
+        </div>
+
+        <div class="flex items-center rounded-lg bg-panel border border-hairline p-0.5 text-xs font-mono">
+            <button type="button" id="langBtnTh" onclick="setLanguage('th')" class="px-2.5 py-1 rounded bg-zinc-700 text-white font-semibold transition">TH</button>
+            <button type="button" id="langBtnEn" onclick="setLanguage('en')" class="px-2.5 py-1 rounded text-zinc-300 hover:text-white transition">EN</button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex items-center justify-center">
+        <div class="w-full grid grid-cols-1 lg:grid-cols-[1.08fr_1fr] gap-8 lg:gap-12 items-center">
+
+            <!-- Left Column: Brand Pitch & Subtle Topology Preview -->
+            <section class="hidden lg:flex flex-col space-y-6 pr-2">
+                <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 font-mono text-xs text-blue-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span data-i18n="heroBadge">Supabase Auth &amp; Realtime Online 1v1</span>
+                </div>
+
+                <div class="space-y-3">
+                    <h1 class="text-4xl xl:text-5xl font-extrabold tracking-tight text-zinc-50 leading-[1.18]" data-i18n="heroTitle">
+                        ออกแบบสถาปัตยกรรมระบบ<br /><span class="text-blue-400">แข่งขันแบบ 1v1 สด</span>
+                    </h1>
+                    <p class="text-base text-zinc-200 leading-relaxed max-w-lg" data-i18n="heroDesc">
+                        เข้าสู่ระบบด้วย Google (Gmail) หรืออีเมล เพื่อปลดล็อกโหมดแข่งออนไลน์ 2 คนจริงด้วย Room Code บันทึกประวัติแมตช์ และไต่อันดับบน Leaderboard
+                    </p>
+                </div>
+
+                <!-- Mini Decorative Architecture Topology Card -->
+                <div class="p-4 rounded-2xl bg-panel/90 border border-hairline shadow-2xl max-w-lg space-y-3">
+                    <div class="flex items-center justify-between text-xs font-mono text-zinc-300">
+                        <span>PREVIEW · 4. APPLICATION (L5)</span>
+                        <span class="text-emerald-300">p99 ~32ms</span>
+                    </div>
+                    <svg viewBox="0 0 460 110" class="w-full h-auto" fill="none">
+                        <defs>
+                            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#60A5FA" />
+                            </marker>
+                        </defs>
+                        <path d="M 90 55 C 120 55, 120 26, 150 26" stroke="#3B82F6" stroke-width="2" marker-end="url(#arr)" />
+                        <path d="M 90 55 C 120 55, 120 84, 150 84" stroke="#3B82F6" stroke-width="2" marker-end="url(#arr)" />
+                        <path d="M 244 26 C 272 26, 272 55, 300 55" stroke="#10B981" stroke-width="2" marker-end="url(#arr)" />
+                        <path d="M 244 84 C 272 84, 272 55, 300 55" stroke="#10B981" stroke-width="2" marker-end="url(#arr)" />
+                        <path d="M 390 55 L 408 55" stroke="#60A5FA" stroke-width="2" />
+
+                        <rect x="6" y="34" width="84" height="42" rx="8" fill="#18181B" stroke="#3B82F6" stroke-width="1.5" />
+                        <text x="48" y="59" text-anchor="middle" fill="#F4F4F5" font-size="11" font-family="JetBrains Mono, monospace" font-weight="700">Clients</text>
+
+                        <rect x="152" y="6" width="92" height="40" rx="8" fill="#18181B" stroke="#3F3F46" stroke-width="1.5" />
+                        <text x="198" y="30" text-anchor="middle" fill="#93C5FD" font-size="11" font-family="JetBrains Mono, monospace" font-weight="600">Kafka Bus</text>
+
+                        <rect x="152" y="64" width="92" height="40" rx="8" fill="#18181B" stroke="#3F3F46" stroke-width="1.5" />
+                        <text x="198" y="88" text-anchor="middle" fill="#FCD34D" font-size="11" font-family="JetBrains Mono, monospace" font-weight="600">Redis KV</text>
+
+                        <rect x="302" y="34" width="88" height="42" rx="8" fill="#18181B" stroke="#10B981" stroke-width="1.5" />
+                        <text x="346" y="59" text-anchor="middle" fill="#A7F3D0" font-size="11" font-family="JetBrains Mono, monospace" font-weight="700">SQL + HA</text>
+
+                        <circle cx="426" cy="55" r="16" fill="rgba(16,185,129,0.16)" stroke="#10B981" stroke-width="1.5" />
+                        <text x="426" y="59" text-anchor="middle" fill="#A7F3D0" font-size="11" font-family="JetBrains Mono, monospace" font-weight="700">96</text>
+                    </svg>
+                </div>
+
+                <!-- Feature Bullets -->
+                <div class="grid grid-cols-3 gap-3 max-w-lg text-xs">
+                    <div class="p-3 rounded-xl bg-panel/70 border border-hairline">
+                        <div class="text-sm font-bold text-zinc-50">7 Modes</div>
+                        <div class="text-zinc-300 mt-0.5" data-i18n="statModes">Network → SRE</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-panel/70 border border-hairline">
+                        <div class="text-sm font-bold text-zinc-50">Online 1v1</div>
+                        <div class="text-zinc-300 mt-0.5" data-i18n="statOnline">Room Code 6 หลัก</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-panel/70 border border-hairline">
+                        <div class="text-sm font-bold text-zinc-50">Verified DB</div>
+                        <div class="text-zinc-300 mt-0.5" data-i18n="statDb">ผูกบัญชี user_id</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Authentication Card -->
+            <section class="w-full max-w-md mx-auto lg:ml-auto lg:mr-0 rounded-2xl bg-panel border border-hairline shadow-2xl p-6 sm:p-7 space-y-5">
+
+                <!-- Card Title -->
+                <div class="space-y-1 text-center lg:text-left">
+                    <h2 id="authCardTitle" class="text-xl sm:text-2xl font-bold text-zinc-50 tracking-tight" data-i18n="cardTitle">เข้าสู่ระบบ ArchDuel</h2>
+                    <p id="authCardSubtitle" class="text-[13px] text-zinc-300 leading-relaxed" data-i18n="cardSubtitle">เลือกวิธีเข้าใช้งานที่สะดวกเพื่อเข้าสู่สนามประลอง</p>
+                </div>
+
+                <!-- File Protocol Warning -->
+                <div id="fileProtoWarning" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/35 text-xs text-amber-100 leading-relaxed"></div>
+
+                <!-- Status / Error Message Banner -->
+                <div id="authAlertBanner" class="hidden p-3 rounded-xl border text-[13px] leading-relaxed"></div>
+
+                <!-- MAIN AUTH VIEW (Google + Email Tabs + Guest) -->
+                <div id="mainAuthView" class="space-y-4">
+
+                    <!-- 1. Google / Gmail OAuth Button -->
+                    <button type="button" id="googleSignInBtn" onclick="signInWithGoogle()" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-zinc-100 active:scale-[0.99] text-zinc-900 font-semibold text-sm transition flex items-center justify-center gap-2.5 shadow-sm disabled:opacity-60 disabled:cursor-not-allowed">
+                        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+                        </svg>
+                        <span data-i18n="googleBtn">ดำเนินการต่อด้วย Google / Gmail</span>
+                    </button>
+
+                    <!-- Divider -->
+                    <div class="flex items-center gap-3 text-xs font-mono text-zinc-400">
+                        <div class="flex-1 h-px bg-hairline"></div>
+                        <span data-i18n="orEmailDivider">หรือใช้อีเมล</span>
+                        <div class="flex-1 h-px bg-hairline"></div>
+                    </div>
+
+                    <!-- 2. Email / Password Tabs -->
+                    <div class="rounded-xl bg-canvas border border-hairline p-1 grid grid-cols-2 gap-1 text-[13px] font-semibold">
+                        <button type="button" id="tabSignIn" onclick="switchEmailTab('signin')" class="py-1.5 rounded-lg bg-surface text-zinc-50 border border-hairline/80 transition" data-i18n="tabSignIn">เข้าสู่ระบบ</button>
+                        <button type="button" id="tabSignUp" onclick="switchEmailTab('signup')" class="py-1.5 rounded-lg text-zinc-300 hover:text-white transition" data-i18n="tabSignUp">สมัครสมาชิก</button>
+                    </div>
+
+                    <!-- Email Form -->
+                    <form id="emailAuthForm" onsubmit="handleEmailSubmit(event)" class="space-y-3">
+                        <div id="signupNameGroup" class="hidden space-y-1">
+                            <label for="displayNameInput" class="block text-xs font-semibold text-zinc-200" data-i18n="nameLbl">ชื่อแสดงผลในเกม (ไม่บังคับ)</label>
+                            <input type="text" id="displayNameInput" maxlength="20" placeholder="เช่น Architect_01" class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-hairline text-sm text-zinc-50 placeholder-zinc-500 focus:outline-none focus:border-blue-500 transition" />
+                        </div>
+
+                        <div class="space-y-1">
+                            <label for="emailInput" class="block text-xs font-semibold text-zinc-200" data-i18n="emailLbl">อีเมล</label>
+                            <input type="email" id="emailInput" required autocomplete="email" placeholder="you@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-hairline text-sm text-zinc-50 placeholder-zinc-500 focus:outline-none focus:border-blue-500 transition" />
+                        </div>
+
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between">
+                                <label for="passwordInput" class="block text-xs font-semibold text-zinc-200" data-i18n="passLbl">รหัสผ่าน</label>
+                                <button type="button" id="forgotPassLink" onclick="showForgotPasswordView()" class="text-xs text-blue-300 hover:text-blue-200 hover:underline transition" data-i18n="forgotPass">ลืมรหัสผ่าน?</button>
+                            </div>
+                            <div class="relative">
+                                <input type="password" id="passwordInput" required minlength="6" autocomplete="current-password" placeholder="อย่างน้อย 6 ตัวอักษร" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-canvas border border-hairline text-sm text-zinc-50 placeholder-zinc-500 focus:outline-none focus:border-blue-500 transition" />
+                                <button type="button" onclick="togglePasswordVisibility('passwordInput', this)" aria-label="Show password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-100 text-xs font-mono">👁</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="emailSubmitBtn" class="w-full py-2.5 px-4 rounded-xl bg-player hover:bg-blue-500 text-white font-semibold text-sm transition shadow-sm disabled:opacity-60 disabled:cursor-not-allowed">
+                            <span id="emailSubmitLabel" data-i18n="submitSignIn">เข้าสู่ระบบด้วยอีเมล</span>
+                        </button>
+                    </form>
+
+                    <!-- Divider -->
+                    <div class="flex items-center gap-3 text-xs font-mono text-zinc-400 pt-1">
+                        <div class="flex-1 h-px bg-hairline"></div>
+                        <span data-i18n="orDivider">หรือ</span>
+                        <div class="flex-1 h-px bg-hairline"></div>
+                    </div>
+
+                    <!-- 3. Guest Mode Button (Solo Only) -->
+                    <div class="space-y-1.5">
+                        <button type="button" onclick="enterAsGuest()" class="w-full py-2.5 px-4 rounded-xl bg-surface hover:bg-zinc-800 border border-hairline text-zinc-100 font-semibold text-sm transition flex items-center justify-center gap-2">
+                            <span>👤</span>
+                            <span data-i18n="guestBtn">ทดลองเล่นแบบ Guest (ซ้อมเดี่ยวเท่านั้น)</span>
+                        </button>
+                        <p class="text-[11px] font-mono text-zinc-400 text-center leading-relaxed" data-i18n="guestNote">
+                            🔒 Guest ไม่สามารถเข้าห้อง Online 1v1, ดูตารางอันดับ หรือบันทึกคะแนนได้
+                        </p>
+                    </div>
+                </div>
+
+                <!-- FORGOT PASSWORD VIEW -->
+                <div id="forgotPasswordView" class="hidden space-y-4">
+                    <form onsubmit="handleForgotPasswordSubmit(event)" class="space-y-3">
+                        <div class="space-y-1">
+                            <label for="resetEmailInput" class="block text-xs font-semibold text-zinc-200" data-i18n="emailLbl">อีเมลที่ลงทะเบียนไว้</label>
+                            <input type="email" id="resetEmailInput" required placeholder="you@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-canvas border border-hairline text-sm text-zinc-50 placeholder-zinc-500 focus:outline-none focus:border-blue-500 transition" />
+                        </div>
+                        <button type="submit" id="resetSendBtn" class="w-full py-2.5 px-4 rounded-xl bg-player hover:bg-blue-500 text-white font-semibold text-sm transition">
+                            <span data-i18n="sendResetBtn">ส่งลิงก์รีเซ็ตรหัสผ่าน</span>
+                        </button>
+                    </form>
+                    <button type="button" onclick="showMainAuthView()" class="w-full py-2 rounded-xl bg-surface hover:bg-zinc-800 border border-hairline text-xs font-semibold text-zinc-200 transition" data-i18n="backToLogin">
+                        ← กลับไปหน้าเข้าสู่ระบบ
+                    </button>
+                </div>
+
+                <!-- PASSWORD RECOVERY VIEW (after clicking reset email link) -->
+                <div id="recoveryView" class="hidden space-y-4">
+                    <form onsubmit="handleUpdatePasswordSubmit(event)" class="space-y-3">
+                        <div class="space-y-1">
+                            <label for="newPasswordInput" class="block text-xs font-semibold text-zinc-200" data-i18n="newPassLbl">ตั้งรหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)</label>
+                            <div class="relative">
+                                <input type="password" id="newPasswordInput" required minlength="6" placeholder="••••••••" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-canvas border border-hairline text-sm text-zinc-50 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition" />
+                                <button type="button" onclick="togglePasswordVisibility('newPasswordInput', this)" aria-label="Show password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-100 text-xs font-mono">👁</button>
+                            </div>
+                        </div>
+                        <button type="submit" id="updatePassBtn" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition">
+                            <span data-i18n="saveNewPassBtn">บันทึกรหัสผ่านใหม่และเข้าเกม</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Footer Security Note -->
+                <div class="pt-3 border-t border-hairline flex items-center justify-between text-[11px] font-mono text-zinc-400">
+                    <span>Secured by Supabase Auth</span>
+                    <span>RLS · user_id</span>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        'use strict';
+
+        const SUPABASE_URL = 'https://qtuxoyymxfoulwewmkoy.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_l8n_CXCsUjpubcGyKWNwXg_vHZMg1iR';
+        const LANG_STORAGE_KEY = 'archduel_lang';
+        const GUEST_SESSION_KEY = 'archduel_guest_mode';
+
+        let currentLang = 'th';
+        let emailTab = 'signin';
+        let activeView = 'main'; // 'main' | 'forgot' | 'recovery'
+        let isRecoveryMode = false;
+        let supabaseClient = null;
+
+        const I18N = {
+            th: {
+                checking: 'กำลังตรวจสอบสถานะการเข้าสู่ระบบ...',
+                heroBadge: 'Supabase Auth & Realtime Online 1v1',
+                heroTitle: 'ออกแบบสถาปัตยกรรมระบบ<br /><span class="text-blue-400">แข่งขันแบบ 1v1 สด</span>',
+                heroDesc: 'เข้าสู่ระบบด้วย Google (Gmail) หรืออีเมล เพื่อปลดล็อกโหมดแข่งออนไลน์ 2 คนจริงด้วย Room Code บันทึกประวัติแมตช์ และไต่อันดับบน Leaderboard',
+                statModes: 'Network → SRE',
+                statOnline: 'Room Code 6 หลัก',
+                statDb: 'ผูกบัญชี user_id',
+                cardTitle: 'เข้าสู่ระบบ ArchDuel',
+                cardSubtitle: 'เลือกวิธีเข้าใช้งานที่สะดวกเพื่อเข้าสู่สนามประลอง',
+                forgotTitle: 'รีเซ็ตรหัสผ่าน',
+                forgotSubtitle: 'กรอกอีเมลที่ใช้สมัคร ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ให้',
+                recoveryTitle: 'ตั้งรหัสผ่านใหม่',
+                recoverySubtitle: 'กรอกรหัสผ่านใหม่ที่ต้องการใช้งานกับบัญชีนี้',
+                googleBtn: 'ดำเนินการต่อด้วย Google / Gmail',
+                orEmailDivider: 'หรือใช้อีเมล',
+                tabSignIn: 'เข้าสู่ระบบ',
+                tabSignUp: 'สมัครสมาชิก',
+                nameLbl: 'ชื่อแสดงผลในเกม (ไม่บังคับ)',
+                emailLbl: 'อีเมล',
+                passLbl: 'รหัสผ่าน',
+                forgotPass: 'ลืมรหัสผ่าน?',
+                submitSignIn: 'เข้าสู่ระบบด้วยอีเมล',
+                submitSignUp: 'สมัครสมาชิกใหม่',
+                orDivider: 'หรือ',
+                guestBtn: 'ทดลองเล่นแบบ Guest (ซ้อมเดี่ยวเท่านั้น)',
+                guestNote: '🔒 Guest ไม่สามารถเข้าห้อง Online 1v1, ดูตารางอันดับ หรือบันทึกคะแนนได้',
+                sendResetBtn: 'ส่งลิงก์รีเซ็ตรหัสผ่าน',
+                backToLogin: '← กลับไปหน้าเข้าสู่ระบบ',
+                newPassLbl: 'ตั้งรหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)',
+                saveNewPassBtn: 'บันทึกรหัสผ่านใหม่และเข้าเกม',
+                redirecting: 'กำลังพาเข้าสู่สนาม ArchDuel...'
+            },
+            en: {
+                checking: 'Checking active session...',
+                heroBadge: 'Supabase Auth & Realtime Online 1v1',
+                heroTitle: 'Design Systems Live.<br /><span class="text-blue-400">Duel 1v1 in Real Time.</span>',
+                heroDesc: 'Sign in with Google (Gmail) or Email to unlock Online 1v1 Room Code matches, cloud match history, and verified Leaderboards.',
+                statModes: 'Network → SRE',
+                statOnline: '6-Char Room Code',
+                statDb: 'Verified user_id',
+                cardTitle: 'Sign in to ArchDuel',
+                cardSubtitle: 'Choose your preferred way to enter the arena',
+                forgotTitle: 'Reset Password',
+                forgotSubtitle: 'Enter your registered email to receive a password reset link.',
+                recoveryTitle: 'Set New Password',
+                recoverySubtitle: 'Enter the new password for your ArchDuel account.',
+                googleBtn: 'Continue with Google / Gmail',
+                orEmailDivider: 'or with email',
+                tabSignIn: 'Sign In',
+                tabSignUp: 'Sign Up',
+                nameLbl: 'Display Name (optional)',
+                emailLbl: 'Email Address',
+                passLbl: 'Password',
+                forgotPass: 'Forgot password?',
+                submitSignIn: 'Sign In with Email',
+                submitSignUp: 'Create Account',
+                orDivider: 'or',
+                guestBtn: 'Continue as Guest (Solo Practice Only)',
+                guestNote: '🔒 Guests cannot join Online 1v1 rooms, view rankings, or save scores.',
+                sendResetBtn: 'Send Reset Link',
+                backToLogin: '← Back to Sign In',
+                newPassLbl: 'New Password (min 6 characters)',
+                saveNewPassBtn: 'Save Password & Enter Arena',
+                redirecting: 'Entering ArchDuel arena...'
+            }
+        };
+
+        function t(key) {
+            return (I18N[currentLang] && I18N[currentLang][key]) || I18N.th[key] || key;
+        }
+
+        function getAppRedirectUrl() {
+            const base = window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
+            return base + 'index.html';
+        }
+
+        function getLoginRedirectUrl() {
+            const base = window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
+            return base + 'login.html';
+        }
+
+        function initSupabase() {
+            if (supabaseClient) return supabaseClient;
+            if (window.supabase && typeof window.supabase.createClient === 'function') {
+                try {
+                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+                        auth: {
+                            persistSession: true,
+                            autoRefreshToken: true,
+                            detectSessionInUrl: true
+                        }
+                    });
+                } catch (e) {
+                    console.warn('Supabase init failed:', e);
+                }
+            }
+            return supabaseClient;
+        }
+
+        function syncCardHeaderForView() {
+            const titleEl = document.getElementById('authCardTitle');
+            const subEl = document.getElementById('authCardSubtitle');
+            if (!titleEl || !subEl) return;
+            if (activeView === 'forgot') {
+                titleEl.innerText = t('forgotTitle');
+                subEl.innerText = t('forgotSubtitle');
+            } else if (activeView === 'recovery') {
+                titleEl.innerText = t('recoveryTitle');
+                subEl.innerText = t('recoverySubtitle');
+            } else {
+                titleEl.innerText = t('cardTitle');
+                subEl.innerText = t('cardSubtitle');
+            }
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang === 'en' ? 'en' : 'th';
+            document.documentElement.lang = currentLang;
+            try { localStorage.setItem(LANG_STORAGE_KEY, currentLang); } catch (e) {}
+
+            document.getElementById('langBtnTh').className = currentLang === 'th'
+                ? 'px-2.5 py-1 rounded bg-zinc-700 text-white font-semibold transition'
+                : 'px-2.5 py-1 rounded text-zinc-300 hover:text-white transition';
+            document.getElementById('langBtnEn').className = currentLang === 'en'
+                ? 'px-2.5 py-1 rounded bg-zinc-700 text-white font-semibold transition'
+                : 'px-2.5 py-1 rounded text-zinc-300 hover:text-white transition';
+
+            document.querySelectorAll('[data-i18n]').forEach((el) => {
+                const key = el.getAttribute('data-i18n');
+                if (I18N[currentLang][key]) {
+                    if (key === 'heroTitle') el.innerHTML = I18N[currentLang][key];
+                    else el.innerText = I18N[currentLang][key];
+                }
+            });
+            document.getElementById('checkingText').innerText = t('checking');
+            syncCardHeaderForView();
+            switchEmailTab(emailTab);
+
+            document.getElementById('displayNameInput').placeholder = currentLang === 'th' ? 'เช่น Architect_01' : 'e.g. Architect_01';
+            document.getElementById('passwordInput').placeholder = currentLang === 'th' ? 'อย่างน้อย 6 ตัวอักษร' : 'At least 6 characters';
+        }
+
+        function showAlert(msg, kind) {
+            const box = document.getElementById('authAlertBanner');
+            box.classList.remove('hidden');
+            if (kind === 'ok') {
+                box.className = 'p-3 rounded-xl border text-[13px] leading-relaxed bg-emerald-500/10 border-emerald-500/40 text-emerald-100';
+            } else if (kind === 'info') {
+                box.className = 'p-3 rounded-xl border text-[13px] leading-relaxed bg-blue-500/10 border-blue-500/40 text-blue-100';
+            } else {
+                box.className = 'p-3 rounded-xl border text-[13px] leading-relaxed bg-rose-500/10 border-rose-500/40 text-rose-100';
+            }
+            box.innerText = msg;
+        }
+
+        function clearAlert() {
+            const box = document.getElementById('authAlertBanner');
+            box.classList.add('hidden');
+            box.innerText = '';
+        }
+
+        function translateAuthError(err) {
+            const raw = String((err && err.message) || err || '').toLowerCase();
+            if (raw.includes('invalid login credentials')) {
+                return currentLang === 'th' ? 'อีเมลหรือรหัสผ่านไม่ถูกต้อง กรุณาลองอีกครั้ง' : 'Invalid email or password.';
+            }
+            if (raw.includes('email not confirmed')) {
+                return currentLang === 'th' ? 'กรุณากดยืนยันอีเมลในกล่องจดหมาย (หรือโฟลเดอร์สแปม) ก่อนเข้าสู่ระบบ' : 'Please confirm your email address before signing in.';
+            }
+            if (raw.includes('user already registered')) {
+                return currentLang === 'th' ? 'อีเมลนี้ถูกสมัครไว้แล้ว กรุณาสลับไปแท็บ "เข้าสู่ระบบ"' : 'This email is already registered. Please sign in instead.';
+            }
+            if (raw.includes('provider is not enabled') || raw.includes('unsupported provider')) {
+                return currentLang === 'th'
+                    ? 'ยังไม่ได้เปิดใช้งาน Google Login ใน Supabase — กรุณาตั้งค่าตามคู่มือ google_auth_setup_guide.md ก่อนครับ'
+                    : 'Google provider is not enabled in Supabase yet. Please follow google_auth_setup_guide.md.';
+            }
+            if (raw.includes('password should be at least')) {
+                return currentLang === 'th' ? 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร' : 'Password must be at least 6 characters.';
+            }
+            if (raw.includes('rate limit') || raw.includes('too many requests')) {
+                return currentLang === 'th' ? 'ส่งคำขอบ่อยเกินไป กรุณารอสักครู่แล้วลองใหม่' : 'Too many attempts. Please wait a moment and try again.';
+            }
+            return (err && err.message) || String(err);
+        }
+
+        function switchEmailTab(tab) {
+            emailTab = tab === 'signup' ? 'signup' : 'signin';
+            const isSignUp = emailTab === 'signup';
+            document.getElementById('tabSignIn').className = !isSignUp
+                ? 'py-1.5 rounded-lg bg-surface text-zinc-50 border border-hairline/80 transition'
+                : 'py-1.5 rounded-lg text-zinc-300 hover:text-white transition';
+            document.getElementById('tabSignUp').className = isSignUp
+                ? 'py-1.5 rounded-lg bg-surface text-zinc-50 border border-hairline/80 transition'
+                : 'py-1.5 rounded-lg text-zinc-300 hover:text-white transition';
+
+            document.getElementById('signupNameGroup').classList.toggle('hidden', !isSignUp);
+            document.getElementById('forgotPassLink').classList.toggle('hidden', isSignUp);
+            document.getElementById('passwordInput').setAttribute('autocomplete', isSignUp ? 'new-password' : 'current-password');
+            document.getElementById('emailSubmitLabel').innerText = isSignUp ? t('submitSignUp') : t('submitSignIn');
+        }
+
+        function togglePasswordVisibility(inputId, btn) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            btn.innerText = show ? '🙈' : '👁';
+        }
+
+        function showMainAuthView() {
+            activeView = 'main';
+            clearAlert();
+            document.getElementById('mainAuthView').classList.remove('hidden');
+            document.getElementById('forgotPasswordView').classList.add('hidden');
+            document.getElementById('recoveryView').classList.add('hidden');
+            syncCardHeaderForView();
+        }
+
+        function showForgotPasswordView() {
+            activeView = 'forgot';
+            clearAlert();
+            document.getElementById('mainAuthView').classList.add('hidden');
+            document.getElementById('forgotPasswordView').classList.remove('hidden');
+            document.getElementById('recoveryView').classList.add('hidden');
+            syncCardHeaderForView();
+            const curEmail = document.getElementById('emailInput').value.trim();
+            if (curEmail) document.getElementById('resetEmailInput').value = curEmail;
+        }
+
+        function showRecoveryView() {
+            activeView = 'recovery';
+            isRecoveryMode = true;
+            document.getElementById('sessionCheckOverlay').classList.add('hidden');
+            document.getElementById('mainAuthView').classList.add('hidden');
+            document.getElementById('forgotPasswordView').classList.add('hidden');
+            document.getElementById('recoveryView').classList.remove('hidden');
+            syncCardHeaderForView();
+        }
+
+        function setBusy(busy) {
+            const gBtn = document.getElementById('googleSignInBtn');
+            const eBtn = document.getElementById('emailSubmitBtn');
+            if (gBtn) gBtn.disabled = busy;
+            if (eBtn) eBtn.disabled = busy;
+        }
+
+        function redirectToApp() {
+            try { sessionStorage.removeItem(GUEST_SESSION_KEY); } catch (e) {}
+            const proto = window.location.protocol;
+            if (proto === 'about:' || proto === 'blob:' || proto === 'data:') {
+                showAlert(
+                    currentLang === 'th'
+                        ? 'เข้าสู่ระบบสำเร็จแล้ว แต่สภาพแวดล้อมพรีวิวนี้ไม่สามารถเปลี่ยนหน้าไป index.html อัตโนมัติได้ กรุณาเปิดผ่าน GitHub Pages (HTTPS)'
+                        : 'Signed in! Auto-redirect to index.html is unavailable in this preview environment.',
+                    'ok'
+                );
+                document.getElementById('sessionCheckOverlay').classList.add('hidden');
+                return;
+            }
+            document.getElementById('checkingText').innerText = t('redirecting');
+            document.getElementById('sessionCheckOverlay').classList.remove('hidden');
+            try {
+                window.location.replace('./index.html');
+            } catch (e) {
+                document.getElementById('sessionCheckOverlay').classList.add('hidden');
+                showAlert(String((e && e.message) || e), 'error');
+            }
+        }
+
+        async function signInWithGoogle() {
+            clearAlert();
+            if (window.location.protocol === 'file:' || window.location.protocol === 'about:' || window.location.protocol === 'blob:') {
+                showAlert(
+                    currentLang === 'th'
+                        ? 'Google Login ต้องรันบนลิงก์ HTTPS (เช่น GitHub Pages) ไม่สามารถเปิดจากไฟล์ในเครื่องหรือพรีวิวโดยตรงได้'
+                        : 'Google Login requires an HTTPS origin (e.g. GitHub Pages) and cannot run from file:// or preview frames.',
+                    'error'
+                );
+                return;
+            }
+            const client = initSupabase();
+            if (!client) {
+                showAlert(currentLang === 'th' ? 'ไม่สามารถโหลด Supabase Auth ได้' : 'Supabase Auth failed to load.', 'error');
+                return;
+            }
+            setBusy(true);
+            try {
+                try { sessionStorage.removeItem(GUEST_SESSION_KEY); } catch (e) {}
+                const { error } = await client.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: {
+                        redirectTo: getAppRedirectUrl(),
+                        queryParams: { prompt: 'select_account' }
+                    }
+                });
+                if (error) {
+                    setBusy(false);
+                    showAlert(translateAuthError(error), 'error');
+                }
+            } catch (err) {
+                setBusy(false);
+                showAlert(translateAuthError(err), 'error');
+            }
+        }
+
+        async function handleEmailSubmit(e) {
+            e.preventDefault();
+            clearAlert();
+            const client = initSupabase();
+            if (!client) {
+                showAlert(currentLang === 'th' ? 'ไม่สามารถโหลด Supabase Auth ได้' : 'Supabase Auth failed to load.', 'error');
+                return;
+            }
+
+            const email = document.getElementById('emailInput').value.trim();
+            const password = document.getElementById('passwordInput').value;
+            const displayName = document.getElementById('displayNameInput').value.trim();
+
+            setBusy(true);
+            try {
+                if (emailTab === 'signup') {
+                    const { data, error } = await client.auth.signUp({
+                        email,
+                        password,
+                        options: {
+                            emailRedirectTo: getAppRedirectUrl(),
+                            data: displayName ? { full_name: displayName } : {}
+                        }
+                    });
+                    if (error) throw error;
+
+                    if (data && data.session) {
+                        redirectToApp();
+                        return;
+                    }
+                    // Check if Supabase returned obfuscated existing user (identities empty)
+                    if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+                        showAlert(
+                            currentLang === 'th'
+                                ? 'อีเมลนี้มีบัญชีอยู่แล้ว กรุณาสลับไปแท็บ "เข้าสู่ระบบ"'
+                                : 'An account with this email already exists. Please sign in instead.',
+                            'info'
+                        );
+                    } else {
+                        showAlert(
+                            currentLang === 'th'
+                                ? 'สมัครสมาชิกสำเร็จ! กรุณาตรวจสอบอีเมล (และโฟลเดอร์สแปม) เพื่อกดยืนยันบัญชีก่อนเข้าสู่ระบบ'
+                                : 'Account created! Please check your email inbox (or spam) to confirm before signing in.',
+                            'ok'
+                        );
+                        switchEmailTab('signin');
+                    }
+                } else {
+                    const { data, error } = await client.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    if (data && data.session) {
+                        redirectToApp();
+                        return;
+                    }
+                }
+            } catch (err) {
+                showAlert(translateAuthError(err), 'error');
+            } finally {
+                setBusy(false);
+            }
+        }
+
+        async function handleForgotPasswordSubmit(e) {
+            e.preventDefault();
+            clearAlert();
+            const client = initSupabase();
+            if (!client) return;
+            const email = document.getElementById('resetEmailInput').value.trim();
+            const btn = document.getElementById('resetSendBtn');
+            btn.disabled = true;
+            try {
+                const { error } = await client.auth.resetPasswordForEmail(email, {
+                    redirectTo: getLoginRedirectUrl()
+                });
+                if (error) throw error;
+                showAlert(
+                    currentLang === 'th'
+                        ? 'ส่งลิงก์รีเซ็ตรหัสผ่านไปที่อีเมลแล้ว กรุณาตรวจสอบกล่องจดหมาย (หรือสแปม)'
+                        : 'Password reset link sent! Check your inbox or spam folder.',
+                    'ok'
+                );
+            } catch (err) {
+                showAlert(translateAuthError(err), 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function handleUpdatePasswordSubmit(e) {
+            e.preventDefault();
+            clearAlert();
+            const client = initSupabase();
+            if (!client) return;
+            const newPass = document.getElementById('newPasswordInput').value;
+            const btn = document.getElementById('updatePassBtn');
+            btn.disabled = true;
+            try {
+                const { error } = await client.auth.updateUser({ password: newPass });
+                if (error) throw error;
+                isRecoveryMode = false;
+                showAlert(currentLang === 'th' ? 'เปลี่ยนรหัสผ่านสำเร็จ กำลังเข้าเกม...' : 'Password updated! Entering arena...', 'ok');
+                setTimeout(() => redirectToApp(), 800);
+            } catch (err) {
+                showAlert(translateAuthError(err), 'error');
+                btn.disabled = false;
+            }
+        }
+
+        function enterAsGuest() {
+            try { sessionStorage.setItem(GUEST_SESSION_KEY, '1'); } catch (e) {}
+            const proto = window.location.protocol;
+            if (proto === 'about:' || proto === 'blob:' || proto === 'data:') {
+                showAlert(
+                    currentLang === 'th'
+                        ? 'โหมด Guest พร้อมแล้ว กรุณาเปิดไฟล์ index.html บน GitHub Pages เพื่อเข้าสู่สนามซ้อมเดี่ยวครับ'
+                        : 'Guest mode enabled. Open index.html on your deployed HTTPS site to launch Solo Practice.',
+                    'info'
+                );
+                return;
+            }
+            window.location.href = './index.html?guest=1';
+        }
+
+        window.onload = async function () {
+            try {
+                const savedLang = localStorage.getItem(LANG_STORAGE_KEY);
+                if (savedLang === 'en' || savedLang === 'th') currentLang = savedLang;
+            } catch (e) {}
+            setLanguage(currentLang);
+
+            if (window.location.protocol === 'file:') {
+                const warn = document.getElementById('fileProtoWarning');
+                warn.classList.remove('hidden');
+                warn.innerText = currentLang === 'th'
+                    ? '⚠ เปิดผ่านไฟล์ในเครื่อง (file://) — Google Login จะทำงานเมื่ออัปโหลดขึ้น GitHub Pages (HTTPS) แล้วเท่านั้น สามารถกด "Guest Mode" เพื่อลองทดสอบได้ครับ'
+                    : '⚠ Running from local file:// — Google Login requires HTTPS (e.g. GitHub Pages). You can still try Guest Mode.';
+            }
+
+            // Surface OAuth errors returned in URL query/hash
+            const queryParams = new URLSearchParams(window.location.search);
+            const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+            const oauthErr = queryParams.get('error_description') || hashParams.get('error_description') || queryParams.get('error') || hashParams.get('error');
+            const isRecoveryHash = hashParams.get('type') === 'recovery' || queryParams.get('type') === 'recovery';
+
+            if (oauthErr) {
+                showAlert(decodeURIComponent(oauthErr.replace(/\+/g, ' ')), 'error');
+                try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
+            } else if (queryParams.get('logged_out') === '1') {
+                showAlert(currentLang === 'th' ? 'ออกจากระบบเรียบร้อยแล้ว' : 'Signed out successfully.', 'info');
+                try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
+            }
+
+            if (isRecoveryHash) {
+                showRecoveryView();
+            }
+
+            const client = initSupabase();
+            if (!client) {
+                document.getElementById('sessionCheckOverlay').classList.add('hidden');
+                return;
+            }
+
+            try {
+                client.auth.onAuthStateChange((event, session) => {
+                    if (event === 'PASSWORD_RECOVERY') {
+                        showRecoveryView();
+                    } else if (event === 'SIGNED_IN' && session && !isRecoveryMode) {
+                        redirectToApp();
+                    }
+                });
+            } catch (e) {
+                console.warn('Auth listener error:', e);
+            }
+
+            try {
+                const res = await client.auth.getSession();
+                const session = res && res.data ? res.data.session : null;
+                if (session && !isRecoveryMode && queryParams.get('mode') !== 'switch') {
+                    redirectToApp();
+                    return;
+                }
+            } catch (e) {
+                console.warn('Session check error:', e);
+            }
+
+            document.getElementById('sessionCheckOverlay').classList.add('hidden');
+        };
+    </script>
+</body>
+</html>
