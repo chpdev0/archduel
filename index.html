@@ -34,8 +34,8 @@
         };
     </script>
 
-    <!-- PeerJS for Real-Time P2P Online 1v1 Room Sync (Zero-Server WebRTC) -->
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <!-- Supabase JS v2 (Realtime 1v1 Broadcast/Presence + PostgreSQL + Leaderboard) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
         /* Base Styling & Scrollbars */
@@ -508,6 +508,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
+                    <button type="button" onclick="openLeaderboardModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 font-mono text-xs font-semibold text-amber-200 transition">🏆 <span data-i18n="leaderboardBtn">อันดับ</span></button>
                     <button type="button" onclick="openBlueprintModal()" class="px-2.5 py-1.5 rounded-lg bg-surface hover:bg-zinc-800 border border-hairline font-mono text-xs text-zinc-200 transition">📐 Backend Blueprint</button>
                     <div class="flex items-center rounded-lg bg-surface border border-hairline p-0.5 text-xs font-mono">
                         <button type="button" id="lobbyLangTh" onclick="setLanguage('th')" class="px-2 py-1 rounded bg-zinc-700 text-white font-semibold">TH</button>
@@ -544,7 +545,7 @@
                             </div>
                             <p data-i18n="playModeOnlineDesc" class="text-xs text-zinc-300 mt-1">สร้างห้องส่งรหัส 6 หลักให้เพื่อน ซิงก์เวลา โจทย์ และเปิดกระดานจริงเทียบกัน</p>
                         </div>
-                        <span id="playModeOnlineTag" class="px-2 py-0.5 rounded bg-surface border border-hairline font-mono text-[11px] font-semibold text-zinc-400 shrink-0">P2P LIVE</span>
+                        <span id="playModeOnlineTag" class="px-2 py-0.5 rounded bg-surface border border-hairline font-mono text-[11px] font-semibold text-zinc-400 shrink-0">REALTIME</span>
                     </button>
                 </div>
 
@@ -553,7 +554,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <span id="onlineSignalDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                            <span class="text-sm font-bold text-zinc-50" data-i18n="onlinePanelTitle">เชื่อมต่อห้องแข่งขันออนไลน์ (WebRTC Real-Time)</span>
+                            <span class="text-sm font-bold text-zinc-50" data-i18n="onlinePanelTitle">เชื่อมต่อห้องแข่งขันออนไลน์ (Supabase Realtime · ทะลุทุกไฟร์วอลล์)</span>
                         </div>
                         <span id="onlineStatusBadge" class="font-mono text-xs px-2 py-0.5 rounded bg-surface border border-hairline text-zinc-300">พร้อมสร้างหรือเข้าห้อง</span>
                     </div>
@@ -723,19 +724,14 @@
                     </div>
                 </div>
 
-                <!-- SYMMETRIC FACE-OFF GRID:
-                     Left Side: Status/Track on outer left | Name + Score flush to INNER RIGHT corner
-                     Center: VS Pill
-                     Right Side: Score + Name flush to INNER LEFT corner | Status/Track on outer right -->
+                <!-- SYMMETRIC FACE-OFF GRID -->
                 <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-3">
                     <!-- LEFT PLAYER CARD (Name & Score flush RIGHT) -->
                     <div class="p-3.5 sm:p-4 rounded-xl bg-panel border border-blue-500/40 flex items-center justify-between gap-3 min-w-0">
-                        <!-- Outer Left: Verdict & Track -->
                         <div class="space-y-1 min-w-0">
                             <div id="sdYourVerdictPill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface border border-hairline font-mono text-xs font-bold text-zinc-300">--</div>
                             <div id="sdYourTrackTag" class="font-mono text-[11px] text-blue-300 truncate max-w-[160px] xl:max-w-[200px]">TRACK A</div>
                         </div>
-                        <!-- Inner Right: Large Name + Score Box flush to right corner -->
                         <div class="flex items-center gap-3 ml-auto text-right min-w-0 shrink-0">
                             <div class="min-w-0">
                                 <div id="sdYourName" class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-zinc-50 truncate max-w-[150px] xl:max-w-[210px] leading-tight">Architect_01</div>
@@ -756,7 +752,6 @@
 
                     <!-- RIGHT OPPONENT CARD (Score & Name flush LEFT) -->
                     <div class="p-3.5 sm:p-4 rounded-xl bg-panel border border-rose-500/40 flex items-center justify-between gap-3 min-w-0">
-                        <!-- Inner Left: Score Box + Large Name flush to left corner -->
                         <div class="flex items-center gap-3 mr-auto text-left min-w-0 shrink-0">
                             <div class="px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-500/45 text-center shrink-0">
                                 <div id="sdOppScore" class="font-mono text-3xl sm:text-4xl font-extrabold text-rose-300 tabular-nums leading-none">--</div>
@@ -767,7 +762,6 @@
                                 <div id="sdOppCostSub" class="font-mono text-xs text-zinc-400 mt-0.5">--</div>
                             </div>
                         </div>
-                        <!-- Outer Right: Verdict & Track -->
                         <div class="space-y-1 text-right min-w-0">
                             <div id="sdOppVerdictPill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface border border-hairline font-mono text-xs font-bold text-zinc-300">--</div>
                             <div id="sdOppTrackTag" class="font-mono text-[11px] text-rose-300 truncate max-w-[160px] xl:max-w-[200px] ml-auto">TRACK B</div>
@@ -778,7 +772,6 @@
 
             <!-- Scrollable Showdown Body: Side-by-Side Boards + Category Breakdown -->
             <div class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
-                <!-- Dual Side-by-Side Architecture Boards -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <!-- Your Architecture Board -->
                     <div class="rounded-xl bg-canvas border border-hairline overflow-hidden flex flex-col">
@@ -813,10 +806,17 @@
 
             <!-- Showdown Footer -->
             <div class="px-5 sm:px-6 py-4 bg-canvas/90 border-t border-hairline flex flex-wrap items-center justify-between gap-3 shrink-0">
-                <button type="button" onclick="closeShowdownModal()" class="px-4 py-2 rounded-lg bg-surface hover:bg-zinc-800 border border-hairline text-xs sm:text-sm font-semibold text-zinc-200 transition" data-i18n="viewReadonlyBtn">
-                    ดูกระดานย้อนหลัง (Read-Only)
-                </button>
                 <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="closeShowdownModal()" class="px-4 py-2 rounded-lg bg-surface hover:bg-zinc-800 border border-hairline text-xs sm:text-sm font-semibold text-zinc-200 transition" data-i18n="viewReadonlyBtn">
+                        ดูกระดานย้อนหลัง (Read-Only)
+                    </button>
+                    <span id="sdCloudSaveBadge" class="hidden px-2.5 py-1 rounded-lg border font-mono text-[11px] items-center gap-1.5"></span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="openLeaderboardModal()" class="px-3.5 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                        <span>🏆</span>
+                        <span data-i18n="leaderboardBtn">อันดับ</span>
+                    </button>
                     <button type="button" onclick="exportMatchResultPNG()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -964,6 +964,68 @@ socket.on('match:verdict', {
     </div>
 
     <!-- ======================================================================= -->
+    <!-- 7.5 SUPABASE LEADERBOARD & RECENT MATCHES MODAL                         -->
+    <!-- ======================================================================= -->
+    <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="w-full max-w-4xl max-h-[90vh] rounded-2xl bg-panel border border-hairline shadow-2xl flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-hairline bg-canvas/80 flex items-center justify-between gap-3 shrink-0">
+                <div>
+                    <h3 class="text-base font-bold text-zinc-50 flex items-center gap-2">
+                        <span>🏆</span>
+                        <span id="lbModalTitle">ตารางอันดับและประวัติแมตช์ (Supabase Live)</span>
+                    </h3>
+                    <p id="lbModalSubtitle" class="text-xs text-zinc-400">ดึงข้อมูลสดจากฐานข้อมูล PostgreSQL · นับเฉพาะคะแนนผู้เล่นจริง</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="refreshLeaderboardData()" class="px-2.5 py-1.5 rounded-lg bg-surface hover:bg-zinc-800 border border-hairline font-mono text-xs text-zinc-200 transition">↻ รีเฟรช</button>
+                    <button type="button" onclick="closeLeaderboardModal()" class="p-1.5 rounded-lg bg-surface hover:bg-zinc-800 text-zinc-300">✕</button>
+                </div>
+            </div>
+
+            <div class="px-5 pt-3 border-b border-hairline flex items-center gap-2 bg-canvas/40 shrink-0">
+                <button type="button" id="lbTabRanks" onclick="switchLeaderboardTab('ranks')" class="px-3 py-2 text-xs font-semibold border-b-2 border-amber-400 text-amber-200">🏆 อันดับผู้เล่น (Leaderboard)</button>
+                <button type="button" id="lbTabHistory" onclick="switchLeaderboardTab('history')" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-zinc-400 hover:text-zinc-200">📜 ประวัติแมตช์ล่าสุด (Recent)</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 sm:p-5">
+                <div id="lbLoadingState" class="hidden py-10 text-center text-xs font-mono text-zinc-400">⏳ กำลังโหลดข้อมูลจาก Supabase...</div>
+                <div id="lbErrorState" class="hidden p-4 rounded-xl bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200 leading-relaxed space-y-1"></div>
+
+                <div id="lbRanksPanel" class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="border-b border-hairline text-zinc-400 font-mono">
+                                <th class="py-2.5 px-3 w-14">#</th>
+                                <th class="py-2.5 px-3">ผู้เล่น (Callsign)</th>
+                                <th class="py-2.5 px-3 text-right">ชนะ</th>
+                                <th class="py-2.5 px-3 text-right">แมตช์</th>
+                                <th class="py-2.5 px-3 text-right">เฉลี่ย</th>
+                                <th class="py-2.5 px-3 text-right">สูงสุด</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lbRanksBody" class="divide-y divide-hairline/60"></tbody>
+                    </table>
+                </div>
+
+                <div id="lbHistoryPanel" class="hidden overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="border-b border-hairline text-zinc-400 font-mono">
+                                <th class="py-2.5 px-3">โหมด / ระดับ</th>
+                                <th class="py-2.5 px-3">คู่แข่ง</th>
+                                <th class="py-2.5 px-3 text-center">คะแนน</th>
+                                <th class="py-2.5 px-3">ผู้ชนะ</th>
+                                <th class="py-2.5 px-3 text-right">เวลา</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lbHistoryBody" class="divide-y divide-hairline/60"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================================= -->
     <!-- 8. APPLICATION LOGIC & SIMULATION ENGINE                                -->
     <!-- ======================================================================= -->
     <script>
@@ -984,7 +1046,8 @@ socket.on('match:verdict', {
                 playModeSoloDesc: 'เริ่มจากกระดานว่าง เลือกอุปกรณ์เฉพาะโหมดมาออกแบบแข่งกับคู่แข่งจำลอง',
                 playModeOnlineTitle: 'แข่งออนไลน์ 2 คนจริง (Room Code)',
                 playModeOnlineDesc: 'สร้างห้องส่งรหัส 6 หลักให้เพื่อน ซิงก์เวลา โจทย์ และเปิดกระดานจริงเทียบกัน',
-                onlinePanelTitle: 'เชื่อมต่อห้องแข่งขันออนไลน์ (WebRTC Real-Time)',
+                onlinePanelTitle: 'เชื่อมต่อห้องแข่งขันออนไลน์ (Supabase Realtime · ทะลุทุกไฟร์วอลล์)',
+                leaderboardBtn: 'อันดับ',
                 yourCallsignLbl: 'ชื่อของคุณ (ฝั่งสีน้ำเงิน)',
                 oppCallsignLbl: 'ชื่อคู่แข่ง (ฝั่งสีแดง)',
                 selectModeLbl: '1. เลือกโหมดสายงาน IT (อุปกรณ์เฉพาะแต่ละโหมด)',
@@ -1031,7 +1094,8 @@ socket.on('match:verdict', {
                 playModeSoloDesc: 'Start from a blank canvas and design with mode-specific tools against simulated rival.',
                 playModeOnlineTitle: 'Online 1v1 Multiplayer (Room Code)',
                 playModeOnlineDesc: 'Create a 6-char room code to sync timer, scenario, and compare real boards live.',
-                onlinePanelTitle: 'Real-Time Online Room Connection (WebRTC P2P)',
+                onlinePanelTitle: 'Real-Time Online Room (Supabase Realtime · Firewall-Safe)',
+                leaderboardBtn: 'Rankings',
                 yourCallsignLbl: 'Your Callsign (Blue Side)',
                 oppCallsignLbl: 'Opponent Callsign (Red Side)',
                 selectModeLbl: '1. Select IT Domain Mode (Dedicated Components per Mode)',
@@ -1414,6 +1478,7 @@ socket.on('match:verdict', {
 
         let playerName = 'Architect_01';
         let opponentName = 'DevNinja99';
+        let editingNameTarget = 'player';
 
         // Large pool of AI opponent callsigns with recent-history tracking to prevent repeats across matches
         const AI_OPPONENT_NAMES = [
@@ -1469,6 +1534,13 @@ socket.on('match:verdict', {
         let nextNodeId = 1;
         let nodeAlerts = {};
 
+        // Interaction & UI state
+        let connectingFromId = null;
+        let draggingNodeId = null;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+        let toastTimeout = null;
+
         let playerScore = 0;
         let enemyScore = 0;
         let lastBreakdown = { scale: 0, latency: 0, avail: 0, cost: 0, p99: 0, totalCost: 0 };
@@ -1486,17 +1558,19 @@ socket.on('match:verdict', {
         let isMatchFinished = false;
         let isTrafficAnimating = false;
 
-        // Canvas interaction state
-        let draggingNodeId = null;
-        let dragOffsetX = 0;
-        let dragOffsetY = 0;
-        let connectingFromId = null;
-        let editingNameTarget = 'player';
-        let toastTimeout = null;
+        // Online 1v1 & Database state (Supabase Realtime + PostgreSQL)
+        const SUPABASE_URL = 'https://qtuxoyymxfoulwewmkoy.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_l8n_CXCsUjpubcGyKWNwXg_vHZMg1iR';
+        let supabaseClient = null;
+        let realtimeChannel = null;
+        let onlineClientId = 'p_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        let onlineHostClientId = null;
+        let onlineGuestClientId = null;
+        let onlineJoinPending = false;
+        let guestCheckTimer = null;
+        let matchSavedToDb = false;
+        let activeLeaderboardTab = 'ranks';
 
-        // Online 1v1 P2P state (PeerJS)
-        let peerInstance = null;
-        let peerConn = null;
         let onlineRole = null; // 'host' | 'guest' | null
         let onlineRoomCode = null;
         let onlinePeerConnected = false;
@@ -2095,7 +2169,6 @@ socket.on('match:verdict', {
                 { id: 'n9', type: 'replica', x: 890, y: 392 },
                 { id: 'n10',type: 'monitor', x: 462, y: 360 }
             ];
-            // Keep cost <= $250: 0 + 20 + 15 + 25 + 40 + 30 + 35 + 50 + 25 + 10 = $250!
             const presetEdges = [
                 { from: 'n1', to: 'n2' },
                 { from: 'n1', to: 'n3' },
@@ -2692,7 +2765,6 @@ socket.on('match:verdict', {
             const oppTrack = getOpponentTrack();
             const mandatory = TRACK_RULES[oppTrack].mandatory;
 
-            // Define realistic difficulty-scaled blueprint for AI rival
             const basePlan = [
                 { node: { id: 'a1', type: 'client', x: 36, y: 185 }, edges: [] },
                 { node: { id: 'a2', type: 'server', x: 460, y: 185 }, edges: [{ from: 'a1', to: 'a2' }] },
@@ -2706,14 +2778,12 @@ socket.on('match:verdict', {
                 { node: { id: 'a10', type: 'monitor', x: 460, y: 50 }, edges: [{ from: 'a2', to: 'a10' }] }
             ];
 
-            // Cap how sophisticated the AI becomes by difficulty level (still real 0-100 evaluated!)
             const maxStepsByDiff = { easy: 5, medium: 7, hard: 9, expert: 10 };
             const intervalMsByDiff = { easy: 6500, medium: 4500, hard: 3000, expert: 1800 };
 
             const targetSteps = maxStepsByDiff[currentDifficulty] || 7;
             aiBuildPlan = basePlan.slice(0, targetSteps);
 
-            // Seed initial 2 steps shortly after match starts, then build steadily
             aiBuildTimer = setInterval(() => {
                 if (!isMatchActive || isMatchFinished || playMode !== 'solo') {
                     stopSoloAiRival();
@@ -2900,6 +2970,10 @@ socket.on('match:verdict', {
             oppSubmittedOnline = false;
             onlineOppSubmission = null;
             onlineOppNodeCount = 0;
+            matchSavedToDb = false;
+
+            const saveBadge = document.getElementById('sdCloudSaveBadge');
+            if (saveBadge) saveBadge.classList.add('hidden');
 
             document.getElementById('readonlyBanner').classList.add('hidden');
             document.getElementById('onlineWaitingOpponentBanner').classList.add('hidden');
@@ -3028,7 +3102,6 @@ socket.on('match:verdict', {
                 const oppEval = evaluateGraph(onlineOppSubmission.nodes, onlineOppSubmission.edges, onlineOppSubmission.track);
                 enemyScore = oppEval.total;
             } else if (playMode === 'solo') {
-                // Ensure AI had at least 1 step if user finished in <2 seconds
                 if (aiNodes.length === 0 && aiBuildPlan.length > 0) {
                     const step = aiBuildPlan[0];
                     aiNodes.push({ ...step.node });
@@ -3042,6 +3115,7 @@ socket.on('match:verdict', {
             renderNodes();
             renderEdges();
             openShowdownModal();
+            saveMatchToSupabase();
         }
 
         function startNewMatch() {
@@ -3053,6 +3127,10 @@ socket.on('match:verdict', {
             hasSubmittedOnline = false;
             oppSubmittedOnline = false;
             onlineOppSubmission = null;
+            matchSavedToDb = false;
+
+            const saveBadge = document.getElementById('sdCloudSaveBadge');
+            if (saveBadge) saveBadge.classList.add('hidden');
 
             document.getElementById('readonlyBanner').classList.add('hidden');
             document.getElementById('onlineWaitingOpponentBanner').classList.add('hidden');
@@ -3067,6 +3145,8 @@ socket.on('match:verdict', {
 
             if (playMode === 'solo') {
                 setOpponentName(pickRandomAiName());
+            } else if (onlineRole === 'host') {
+                syncHostRoomSettings();
             }
 
             remainingSeconds = DIFFICULTY_LEVELS[currentDifficulty].seconds;
@@ -3082,182 +3162,58 @@ socket.on('match:verdict', {
         }
 
         // =====================================================================
-        // M. BROADCAST FACE-OFF SHOWDOWN & MINI-BOARDS
+        // M. BROADCAST FACE-OFF SHOWDOWN MODAL & MINI-BOARDS
         // =====================================================================
         function getOpponentVerdictData() {
             if (playMode === 'online' && onlineOppSubmission) {
-                const oppTrack = onlineOppSubmission.track || getOpponentTrack();
-                const evalRes = evaluateGraph(onlineOppSubmission.nodes || [], onlineOppSubmission.edges || [], oppTrack);
+                const track = onlineOppSubmission.track || getOpponentTrack();
+                const oNodes = Array.isArray(onlineOppSubmission.nodes) ? onlineOppSubmission.nodes : [];
+                const oEdges = Array.isArray(onlineOppSubmission.edges) ? onlineOppSubmission.edges : [];
+                const evalRes = evaluateGraph(oNodes, oEdges, track);
                 return {
                     name: onlineOppSubmission.name || opponentName,
-                    track: oppTrack,
-                    nodes: onlineOppSubmission.nodes || [],
-                    edges: onlineOppSubmission.edges || [],
+                    track,
+                    nodes: oNodes,
+                    edges: oEdges,
+                    alerts: evalRes.alerts,
                     evalRes
                 };
             }
-            const oppTrack = getOpponentTrack();
-            const evalRes = evaluateGraph(aiNodes, aiEdges, oppTrack);
+            const track = getOpponentTrack();
+            const oNodes = Array.isArray(aiNodes) ? aiNodes : [];
+            const oEdges = Array.isArray(aiEdges) ? aiEdges : [];
+            const evalRes = evaluateGraph(oNodes, oEdges, track);
             return {
                 name: opponentName,
-                track: oppTrack,
-                nodes: aiNodes,
-                edges: aiEdges,
+                track,
+                nodes: oNodes,
+                edges: oEdges,
+                alerts: evalRes.alerts,
                 evalRes
             };
         }
 
         function openShowdownModal() {
-            const modal = document.getElementById('showdownModal');
-            if (!modal) return;
-            modal.classList.remove('hidden');
-            // Render after visible so mini-board dimensions are accurate
-            requestAnimationFrame(() => {
-                populateShowdownContent();
-            });
+            document.getElementById('showdownModal').classList.remove('hidden');
+            requestAnimationFrame(() => populateShowdownContent());
         }
 
         function closeShowdownModal() {
-            const modal = document.getElementById('showdownModal');
-            if (modal) modal.classList.add('hidden');
+            document.getElementById('showdownModal').classList.add('hidden');
         }
 
-        function populateShowdownContent() {
-            const m = getActiveModeObj();
-            const d = DIFFICULTY_LEVELS[currentDifficulty];
-            const scen = getActiveScenario();
-
-            const yourEval = evaluateGraph(nodes, edges, currentTrack);
-            const oppData = getOpponentVerdictData();
-            const oppEval = oppData.evalRes;
-
-            playerScore = yourEval.total;
-            enemyScore = oppEval.total;
-            updateScoreDisplayUI();
-
-            document.getElementById('sdModeBadge').innerText = m.shortLabel[currentLang];
-            document.getElementById('sdDiffBadge').innerText = d.title[currentLang];
-            document.getElementById('sdScenarioBadge').innerText = scen.title[currentLang];
-
-            // Symmetric inner-aligned face-off header
-            document.getElementById('sdYourName').innerText = playerName;
-            document.getElementById('sdYourScore').innerText = yourEval.total;
-            document.getElementById('sdYourCostSub').innerText = `${formatMoney(yourEval.totalCost, 'short')} · p99 ${yourEval.nodeCount ? yourEval.p99 + 'ms' : '--'}`;
-            document.getElementById('sdYourTrackTag').innerText = `${TRACK_RULES[currentTrack].short} · ${m.tracks[currentTrack].title[currentLang]}`;
-
-            document.getElementById('sdOppName').innerText = oppData.name;
-            document.getElementById('sdOppScore').innerText = oppEval.total;
-            document.getElementById('sdOppCostSub').innerText = `${formatMoney(oppEval.totalCost, 'short')} · p99 ${oppEval.nodeCount ? oppEval.p99 + 'ms' : '--'}`;
-            document.getElementById('sdOppTrackTag').innerText = `${TRACK_RULES[oppData.track].short} · ${m.tracks[oppData.track].title[currentLang]}`;
-
-            const diff = yourEval.total - oppEval.total;
-            const yourPill = document.getElementById('sdYourVerdictPill');
-            const oppPill = document.getElementById('sdOppVerdictPill');
-            const marginBadge = document.getElementById('sdMarginBadge');
-
-            if (diff > 0) {
-                yourPill.innerText = currentLang === 'th' ? '🏆 ชนะ (VICTORY)' : '🏆 VICTORY';
-                yourPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/45 font-mono text-xs font-bold text-emerald-300';
-                oppPill.innerText = currentLang === 'th' ? 'พ่ายแพ้ (DEFEAT)' : 'DEFEAT';
-                oppPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 font-mono text-xs font-bold text-rose-300';
-                marginBadge.innerText = `+${diff}`;
-                marginBadge.className = 'font-mono text-xs font-bold text-emerald-400 mt-1';
-            } else if (diff < 0) {
-                yourPill.innerText = currentLang === 'th' ? 'พ่ายแพ้ (DEFEAT)' : 'DEFEAT';
-                yourPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 font-mono text-xs font-bold text-rose-300';
-                oppPill.innerText = currentLang === 'th' ? '🏆 ชนะ (VICTORY)' : '🏆 VICTORY';
-                oppPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/45 font-mono text-xs font-bold text-emerald-300';
-                marginBadge.innerText = `${diff}`;
-                marginBadge.className = 'font-mono text-xs font-bold text-rose-400 mt-1';
-            } else {
-                yourPill.innerText = currentLang === 'th' ? '🤝 เสมอ (DRAW)' : '🤝 DRAW';
-                yourPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 font-mono text-xs font-bold text-amber-300';
-                oppPill.innerText = currentLang === 'th' ? '🤝 เสมอ (DRAW)' : '🤝 DRAW';
-                oppPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 font-mono text-xs font-bold text-amber-300';
-                marginBadge.innerText = 'TIE';
-                marginBadge.className = 'font-mono text-xs font-bold text-amber-300 mt-1';
-            }
-
-            // Mini-board headings & counts
-            document.getElementById('sdYourBoardHeading').innerText = currentLang === 'th' ? `แผนผังของ ${playerName}` : `${playerName}'s Architecture`;
-            document.getElementById('sdYourNodeSummary').innerText = currentLang === 'th' ? `${yourEval.nodeCount} อุปกรณ์ · ${yourEval.edgeCount} เส้น` : `${yourEval.nodeCount} nodes · ${yourEval.edgeCount} wires`;
-            document.getElementById('sdOppBoardHeading').innerText = currentLang === 'th' ? `แผนผังของ ${oppData.name}` : `${oppData.name}'s Architecture`;
-            document.getElementById('sdOppNodeSummary').innerText = currentLang === 'th' ? `${oppEval.nodeCount} อุปกรณ์ · ${oppEval.edgeCount} เส้น` : `${oppEval.nodeCount} nodes · ${oppEval.edgeCount} wires`;
-
-            renderMiniBoard('yourMiniBoard', nodes, edges, yourEval.alerts, true);
-            renderMiniBoard('oppMiniBoard', oppData.nodes, oppData.edges, oppEval.alerts, false);
-
-            // Analysis summaries
-            document.getElementById('yourAnalysisBox').innerHTML = buildAnalysisHtml(yourEval, currentTrack);
-            document.getElementById('oppAnalysisBox').innerHTML = buildAnalysisHtml(oppEval, oppData.track);
-
-            // 4-Category breakdown comparison
-            const categories = [
-                { label: t('catScale'),   max: 35, y: yourEval.scale,   o: oppEval.scale },
-                { label: t('catLatency'), max: 25, y: yourEval.latency, o: oppEval.latency },
-                { label: t('catAvail'),   max: 20, y: yourEval.avail,   o: oppEval.avail },
-                { label: t('catCost'),    max: 20, y: yourEval.cost,    o: oppEval.cost }
-            ];
-            document.getElementById('sdCategoryRows').innerHTML = categories.map((c) => `
-                <div class="p-3 rounded-xl bg-panel border border-hairline space-y-2">
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="font-semibold text-zinc-200">${escapeHtml(c.label)}</span>
-                        <span class="font-mono text-zinc-400">Max ${c.max}</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-3 text-xs font-mono">
-                        <div>
-                            <div class="flex justify-between mb-1">
-                                <span class="text-blue-300 truncate max-w-[110px]">${escapeHtml(playerName)}</span>
-                                <span class="font-bold text-zinc-100">${c.y}/${c.max}</span>
-                            </div>
-                            <div class="h-1.5 rounded-full bg-surface overflow-hidden"><div class="h-full bg-player" style="width:${Math.round((c.y / c.max) * 100)}%"></div></div>
-                        </div>
-                        <div>
-                            <div class="flex justify-between mb-1">
-                                <span class="text-rose-300 truncate max-w-[110px]">${escapeHtml(oppData.name)}</span>
-                                <span class="font-bold text-zinc-100">${c.o}/${c.max}</span>
-                            </div>
-                            <div class="h-1.5 rounded-full bg-surface overflow-hidden"><div class="h-full bg-rival" style="width:${Math.round((c.o / c.max) * 100)}%"></div></div>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function buildAnalysisHtml(evalRes, trackKey) {
-            if (evalRes.nodeCount === 0) {
-                return `<div class="text-rose-300 font-semibold">⚠ ${currentLang === 'th' ? 'ไม่มีอุปกรณ์บนกระดาน (0 คะแนน)' : 'No components placed on canvas (0 pts)'}</div>`;
-            }
-            const lines = [];
-            const alertList = Object.values(evalRes.alerts || {});
-            if (evalRes.total >= 90) {
-                lines.push(`<div class="text-emerald-300 font-semibold">✓ ${currentLang === 'th' ? 'สถาปัตยกรรมระดับ Production ครบถ้วน สมดุลทั้ง Scale, HA และงบประมาณ' : 'Production-grade topology balancing scale, HA, and budget.'}</div>`);
-            } else if (evalRes.total >= 65) {
-                lines.push(`<div class="text-blue-300 font-semibold">• ${currentLang === 'th' ? 'โครงสร้างหลักทำงานได้ แต่ยังเสริม HA / Guard / Observability เพิ่มได้' : 'Solid core path; can improve HA, Guard, or Observability.'}</div>`);
-            } else {
-                lines.push(`<div class="text-amber-300 font-semibold">• ${currentLang === 'th' ? 'โครงสร้างยังไม่สมบูรณ์หรือขาดอุปกรณ์สำคัญหลายส่วน' : 'Incomplete architecture missing critical layers.'}</div>`);
-            }
-
-            if (alertList.length > 0) {
-                const uniqueAlerts = [...new Set(alertList)].slice(0, 3).join(', ');
-                lines.push(`<div class="text-rose-300">⚠ ${currentLang === 'th' ? 'จุดเสี่ยงที่พบ' : 'Detected alerts'}: ${escapeHtml(uniqueAlerts)}</div>`);
-            } else {
-                lines.push(`<div class="text-zinc-300">✓ ${currentLang === 'th' ? 'ไม่พบคอขวดหรือจุดล่มเดี่ยว (Zero SPOF)' : 'Zero detected bottlenecks or SPOF.'}</div>`);
-            }
-            return lines.join('');
-        }
-
-        function renderMiniBoard(containerId, graphNodes, graphEdges, alerts, isPlayer) {
-            const box = document.getElementById(containerId);
-            if (!box) return;
+        function renderMiniBoard(containerId, graphNodes, graphEdges, alerts, accentColor) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
 
             if (!graphNodes || graphNodes.length === 0) {
-                box.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs font-mono text-zinc-500">${currentLang === 'th' ? 'กระดานว่าง (ไม่ได้วางอุปกรณ์)' : 'Blank Board (0 Nodes)'}</div>`;
+                container.innerHTML = `<div class="absolute inset-0 flex items-center justify-center text-xs font-mono text-zinc-500">${currentLang === 'th' ? 'กระดานว่าง — ไม่ได้วางอุปกรณ์' : 'Blank board — no components'}</div>`;
                 return;
             }
 
-            const W = box.clientWidth || 460;
-            const H = box.clientHeight || 240;
+            const w = container.clientWidth || 500;
+            const h = container.clientHeight || 240;
+            const pad = 16;
 
             let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
             graphNodes.forEach((n) => {
@@ -3267,58 +3223,311 @@ socket.on('match:verdict', {
                 maxY = Math.max(maxY, n.y + NODE_HEIGHT);
             });
 
-            const spanX = Math.max(240, maxX - minX);
-            const spanY = Math.max(140, maxY - minY);
-            const pad = 20;
-            const scale = Math.min((W - pad * 2) / spanX, (H - pad * 2) / spanY, 0.72);
-            const offsetX = (W - spanX * scale) / 2 - minX * scale;
-            const offsetY = (H - spanY * scale) / 2 - minY * scale;
+            const spanW = Math.max(NODE_WIDTH, maxX - minX);
+            const spanH = Math.max(NODE_HEIGHT, maxY - minY);
+            const scale = Math.min(0.72, (w - pad * 2) / spanW, (h - pad * 2) / spanH);
+            const offsetX = (w - spanW * scale) / 2 - minX * scale;
+            const offsetY = (h - spanH * scale) / 2 - minY * scale;
 
             const nodeMap = new Map(graphNodes.map((n) => [n.id, n]));
-            const edgeStroke = isPlayer ? '#3B82F6' : '#F43F5E';
-
-            const edgeSvgStr = (graphEdges || []).map((e) => {
-                const a = nodeMap.get(e.from);
-                const b = nodeMap.get(e.to);
+            const edgePaths = (graphEdges || []).map((ed) => {
+                const a = nodeMap.get(ed.from);
+                const b = nodeMap.get(ed.to);
                 if (!a || !b) return '';
                 const x1 = (a.x + NODE_WIDTH / 2) * scale + offsetX;
                 const y1 = (a.y + NODE_HEIGHT / 2) * scale + offsetY;
                 const x2 = (b.x + NODE_WIDTH / 2) * scale + offsetX;
                 const y2 = (b.y + NODE_HEIGHT / 2) * scale + offsetY;
-                return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${edgeStroke}" stroke-opacity="0.65" stroke-width="1.8" />`;
+                const hasAlert = Boolean((alerts || {})[a.id] || (alerts || {})[b.id]);
+                const stroke = hasAlert ? '#F43F5E' : accentColor;
+                const dash = hasAlert ? 'stroke-dasharray="4 3"' : '';
+                return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${stroke}" stroke-width="2" ${dash} opacity="0.85" />`;
             }).join('');
 
-            const nodesHtml = graphNodes.map((n) => {
+            const nw = Math.max(66, Math.round(NODE_WIDTH * scale));
+            const nh = Math.max(30, Math.round(NODE_HEIGHT * scale));
+            const cardsHtml = graphNodes.map((n) => {
                 const meta = NODE_CATALOG[n.type];
                 const label = meta ? meta.label : n.type;
-                const hasAlert = Boolean(alerts && alerts[n.id]);
-                const nx = n.x * scale + offsetX;
-                const ny = n.y * scale + offsetY;
-                const nw = Math.max(66, NODE_WIDTH * scale);
-                const nh = Math.max(30, NODE_HEIGHT * scale);
-
+                const hasAlert = Boolean((alerts || {})[n.id]);
+                const lx = Math.round(n.x * scale + offsetX);
+                const ly = Math.round(n.y * scale + offsetY);
                 return `
-                    <div style="left:${nx.toFixed(1)}px; top:${ny.toFixed(1)}px; width:${nw.toFixed(1)}px; height:${nh.toFixed(1)}px;"
-                        class="absolute rounded-md px-1.5 py-1 bg-panel border ${hasAlert ? 'border-rose-500' : (isPlayer ? 'border-blue-500/50' : 'border-rose-500/45')} flex flex-col justify-center overflow-hidden shadow">
-                        <div class="text-[10px] font-bold text-zinc-100 truncate leading-tight">${escapeHtml(label)}</div>
-                        ${hasAlert ? `<div class="text-[8px] font-mono text-rose-300 truncate">⚠ ${escapeHtml(alerts[n.id])}</div>` : ''}
+                    <div style="left:${lx}px; top:${ly}px; width:${nw}px; height:${nh}px;"
+                        class="absolute rounded-md bg-panel border ${hasAlert ? 'border-rose-500' : 'border-zinc-700'} px-1.5 flex items-center justify-center shadow">
+                        <span class="text-[10px] font-mono ${hasAlert ? 'text-rose-200' : 'text-zinc-100'} truncate text-center leading-tight">${escapeHtml(label)}</span>
                     </div>
                 `;
             }).join('');
 
-            box.innerHTML = `
-                <svg class="absolute inset-0 w-full h-full pointer-events-none">${edgeSvgStr}</svg>
-                <div class="absolute inset-0">${nodesHtml}</div>
-            `;
+            container.innerHTML = `<svg class="absolute inset-0 w-full h-full pointer-events-none">${edgePaths}</svg>${cardsHtml}`;
+        }
+
+        function buildAnalysisHtml(evalRes, trackKey) {
+            const m = getActiveModeObj();
+            const reqName = m.nodes[TRACK_RULES[trackKey].mandatory].label;
+            const notes = [];
+
+            if (evalRes.nodeCount === 0) {
+                notes.push(currentLang === 'th'
+                    ? '• ยังไม่ได้วางอุปกรณ์บนกระดาน จึงได้คะแนน 0 / 100'
+                    : '• Empty canvas — scored 0 / 100.');
+            } else {
+                const alertCount = Object.keys(evalRes.alerts || {}).length;
+                if (evalRes.total >= 90) {
+                    notes.push(currentLang === 'th'
+                        ? `• โครงสร้างครบถ้วนยอดเยี่ยม (p99 ~${evalRes.p99}ms, งบ ${formatMoney(evalRes.totalCost, 'short')})`
+                        : `• Well-balanced production topology (p99 ~${evalRes.p99}ms, ${formatMoney(evalRes.totalCost, 'short')}).`);
+                } else {
+                    notes.push(currentLang === 'th'
+                        ? `• ประสิทธิภาพประเมิน p99 ~${evalRes.p99}ms | งบที่ใช้ ${formatMoney(evalRes.totalCost, 'short')} / ${formatMoney(BUDGET_USD, 'short')}`
+                        : `• Estimated p99 ~${evalRes.p99}ms | Budget ${formatMoney(evalRes.totalCost, 'short')} / ${formatMoney(BUDGET_USD, 'short')}.`);
+                }
+                if (!evalRes.wiredType(TRACK_RULES[trackKey].mandatory)) {
+                    notes.push(currentLang === 'th'
+                        ? `• ขาดอุปกรณ์บังคับของสายนี้: ${reqName}`
+                        : `• Missing mandatory track component: ${reqName}.`);
+                }
+                if (!evalRes.wiredType('replica') && evalRes.wiredType('db')) {
+                    notes.push(currentLang === 'th'
+                        ? '• ฐานข้อมูลหลักยังไม่มี Failover Replica (เสี่ยง SPOF)'
+                        : '• Primary store lacks Failover Replica (SPOF risk).');
+                }
+                if (evalRes.totalCost > BUDGET_USD) {
+                    notes.push(currentLang === 'th'
+                        ? `• งบเกินเพดาน ${formatMoney(evalRes.totalCost - BUDGET_USD, 'short')} ทำให้ถูกหักคะแนนความคุ้มค่า`
+                        : `• Exceeds budget by ${formatMoney(evalRes.totalCost - BUDGET_USD, 'short')}.`);
+                }
+                if (alertCount > 0 && notes.length < 3) {
+                    notes.push(currentLang === 'th'
+                        ? `• พบจุดเตือนบนแผนผังทั้งหมด ${alertCount} จุด`
+                        : `• ${alertCount} architectural alert(s) flagged.`);
+                }
+            }
+            return notes.map((line) => `<div>${escapeHtml(line)}</div>`).join('');
+        }
+
+        function populateShowdownContent() {
+            const m = getActiveModeObj();
+            const d = DIFFICULTY_LEVELS[currentDifficulty];
+            const scen = getActiveScenario();
+            const yourEval = evaluateGraph(nodes, edges, currentTrack);
+            const oppData = getOpponentVerdictData();
+            const oppEval = oppData.evalRes;
+
+            playerScore = yourEval.total;
+            enemyScore = oppEval.total;
+
+            document.getElementById('sdModeBadge').innerText = m.shortLabel[currentLang];
+            document.getElementById('sdDiffBadge').innerText = d.title[currentLang];
+            document.getElementById('sdScenarioBadge').innerText = scen.title[currentLang];
+
+            document.getElementById('sdYourName').innerText = playerName;
+            document.getElementById('sdOppName').innerText = oppData.name;
+            document.getElementById('sdYourScore').innerText = yourEval.total;
+            document.getElementById('sdOppScore').innerText = oppEval.total;
+            document.getElementById('sdYourTrackTag').innerText = `${TRACK_RULES[currentTrack].short} · ${m.tracks[currentTrack].title[currentLang]}`;
+            document.getElementById('sdOppTrackTag').innerText = `${TRACK_RULES[oppData.track].short} · ${m.tracks[oppData.track].title[currentLang]}`;
+            document.getElementById('sdYourCostSub').innerText = `${formatMoney(yourEval.totalCost, 'short')} · p99 ~${yourEval.nodeCount ? yourEval.p99 + 'ms' : '--'}`;
+            document.getElementById('sdOppCostSub').innerText = `${formatMoney(oppEval.totalCost, 'short')} · p99 ~${oppEval.nodeCount ? oppEval.p99 + 'ms' : '--'}`;
+
+            const diff = yourEval.total - oppEval.total;
+            const marginEl = document.getElementById('sdMarginBadge');
+            const yPill = document.getElementById('sdYourVerdictPill');
+            const oPill = document.getElementById('sdOppVerdictPill');
+
+            if (diff > 0) {
+                marginEl.innerText = `+${diff}`;
+                marginEl.className = 'font-mono text-[11px] font-bold text-emerald-300 mt-1';
+                yPill.innerText = currentLang === 'th' ? '🏆 ผู้ชนะ' : '🏆 WINNER';
+                yPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/45 font-mono text-xs font-bold text-emerald-300';
+                oPill.innerText = currentLang === 'th' ? 'รองชนะเลิศ' : 'RUNNER-UP';
+                oPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/40 font-mono text-xs font-bold text-rose-300';
+            } else if (diff < 0) {
+                marginEl.innerText = `${diff}`;
+                marginEl.className = 'font-mono text-[11px] font-bold text-rose-300 mt-1';
+                yPill.innerText = currentLang === 'th' ? 'รองชนะเลิศ' : 'RUNNER-UP';
+                yPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/40 font-mono text-xs font-bold text-rose-300';
+                oPill.innerText = currentLang === 'th' ? '🏆 ผู้ชนะ' : '🏆 WINNER';
+                oPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/45 font-mono text-xs font-bold text-emerald-300';
+            } else {
+                marginEl.innerText = 'DRAW';
+                marginEl.className = 'font-mono text-[11px] font-bold text-amber-300 mt-1';
+                yPill.innerText = currentLang === 'th' ? '🤝 เสมอกัน' : '🤝 DRAW';
+                yPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 font-mono text-xs font-bold text-amber-300';
+                oPill.innerText = currentLang === 'th' ? '🤝 เสมอกัน' : '🤝 DRAW';
+                oPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 font-mono text-xs font-bold text-amber-300';
+            }
+
+            document.getElementById('sdYourBoardHeading').innerText = currentLang === 'th'
+                ? `แผนผังสถาปัตยกรรมของ ${playerName}`
+                : `${playerName}'s Architecture`;
+            document.getElementById('sdOppBoardHeading').innerText = currentLang === 'th'
+                ? `แผนผังสถาปัตยกรรมของ ${oppData.name}`
+                : `${oppData.name}'s Architecture`;
+            document.getElementById('sdYourNodeSummary').innerText = currentLang === 'th'
+                ? `${nodes.length} อุปกรณ์ · ${edges.length} เส้นเชื่อม`
+                : `${nodes.length} nodes · ${edges.length} edges`;
+            document.getElementById('sdOppNodeSummary').innerText = currentLang === 'th'
+                ? `${oppData.nodes.length} อุปกรณ์ · ${oppData.edges.length} เส้นเชื่อม`
+                : `${oppData.nodes.length} nodes · ${oppData.edges.length} edges`;
+
+            renderMiniBoard('yourMiniBoard', nodes, edges, yourEval.alerts, '#3B82F6');
+            renderMiniBoard('oppMiniBoard', oppData.nodes, oppData.edges, oppEval.alerts, '#F43F5E');
+
+            document.getElementById('yourAnalysisBox').innerHTML = buildAnalysisHtml(yourEval, currentTrack);
+            document.getElementById('oppAnalysisBox').innerHTML = buildAnalysisHtml(oppEval, oppData.track);
+
+            const categories = [
+                { key: 'scale',   label: t('catScale'),   max: 35, you: yourEval.scale,   opp: oppEval.scale },
+                { key: 'latency', label: t('catLatency'), max: 25, you: yourEval.latency, opp: oppEval.latency },
+                { key: 'avail',   label: t('catAvail'),   max: 20, you: yourEval.avail,   opp: oppEval.avail },
+                { key: 'cost',    label: t('catCost'),    max: 20, you: yourEval.cost,    opp: oppEval.cost }
+            ];
+
+            document.getElementById('sdCategoryRows').innerHTML = categories.map((cat) => {
+                const yp = Math.round((cat.you / cat.max) * 100);
+                const op = Math.round((cat.opp / cat.max) * 100);
+                return `
+                    <div class="p-3 rounded-xl bg-panel border border-hairline space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-semibold text-zinc-200">${escapeHtml(cat.label)}</span>
+                            <span class="font-mono text-zinc-400">${cat.max} pts</span>
+                        </div>
+                        <div class="space-y-1.5 text-[11px] font-mono">
+                            <div class="flex items-center gap-2">
+                                <span class="w-10 text-blue-300 font-bold tabular-nums">${cat.you}/${cat.max}</span>
+                                <div class="flex-1 h-2 rounded-full bg-surface overflow-hidden"><div class="h-full bg-player rounded-full" style="width:${yp}%"></div></div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-10 text-rose-300 font-bold tabular-nums">${cat.opp}/${cat.max}</span>
+                                <div class="flex-1 h-2 rounded-full bg-surface overflow-hidden"><div class="h-full bg-rival rounded-full" style="width:${op}%"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            updateScoreDisplayUI();
         }
 
         // =====================================================================
-        // N. HIGH-RESOLUTION PNG RESULT EXPORT (1600×1040 px)
+        // N. HIGH-RESOLUTION PNG RESULT CARD EXPORT (1600 × 1040 px)
         // =====================================================================
+        function drawRoundedRect(ctx, x, y, w, h, r) {
+            const rad = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + rad, y);
+            ctx.lineTo(x + w - rad, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+            ctx.lineTo(x + w, y + h - rad);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+            ctx.lineTo(x + rad, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+            ctx.lineTo(x, y + rad);
+            ctx.quadraticCurveTo(x, y, x + rad, y);
+            ctx.closePath();
+        }
+
+        function drawTruncatedText(ctx, text, x, y, maxWidth, align) {
+            let str = String(text || '');
+            ctx.textAlign = align || 'left';
+            if (ctx.measureText(str).width <= maxWidth) {
+                ctx.fillText(str, x, y);
+                return;
+            }
+            while (str.length > 0 && ctx.measureText(str + '…').width > maxWidth) {
+                str = str.slice(0, -1);
+            }
+            ctx.fillText(str + '…', x, y);
+        }
+
+        function drawMiniBoardOnCanvas(ctx, bx, by, bw, bh, graphNodes, graphEdges, alerts, accentColor) {
+            drawRoundedRect(ctx, bx, by, bw, bh, 14);
+            ctx.fillStyle = '#0D0D10';
+            ctx.fill();
+            ctx.strokeStyle = '#27272A';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Subtle dot grid
+            ctx.fillStyle = 'rgba(113,113,122,0.18)';
+            for (let gx = bx + 20; gx < bx + bw - 12; gx += 24) {
+                for (let gy = by + 20; gy < by + bh - 12; gy += 24) {
+                    ctx.fillRect(gx, gy, 2, 2);
+                }
+            }
+
+            if (!graphNodes || graphNodes.length === 0) {
+                ctx.fillStyle = '#71717A';
+                ctx.font = '500 18px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(currentLang === 'th' ? 'กระดานว่าง (ไม่มีอุปกรณ์)' : 'Blank Board (No Nodes)', bx + bw / 2, by + bh / 2);
+                return;
+            }
+
+            const pad = 28;
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            graphNodes.forEach((n) => {
+                minX = Math.min(minX, n.x);
+                minY = Math.min(minY, n.y);
+                maxX = Math.max(maxX, n.x + NODE_WIDTH);
+                maxY = Math.max(maxY, n.y + NODE_HEIGHT);
+            });
+
+            const spanW = Math.max(NODE_WIDTH, maxX - minX);
+            const spanH = Math.max(NODE_HEIGHT, maxY - minY);
+            const scale = Math.min(0.85, (bw - pad * 2) / spanW, (bh - pad * 2) / spanH);
+            const offsetX = bx + (bw - spanW * scale) / 2 - minX * scale;
+            const offsetY = by + (bh - spanH * scale) / 2 - minY * scale;
+
+            const nodeMap = new Map(graphNodes.map((n) => [n.id, n]));
+            (graphEdges || []).forEach((ed) => {
+                const a = nodeMap.get(ed.from);
+                const b = nodeMap.get(ed.to);
+                if (!a || !b) return;
+                const x1 = (a.x + NODE_WIDTH / 2) * scale + offsetX;
+                const y1 = (a.y + NODE_HEIGHT / 2) * scale + offsetY;
+                const x2 = (b.x + NODE_WIDTH / 2) * scale + offsetX;
+                const y2 = (b.y + NODE_HEIGHT / 2) * scale + offsetY;
+                const hasAlert = Boolean((alerts || {})[a.id] || (alerts || {})[b.id]);
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.strokeStyle = hasAlert ? '#F43F5E' : accentColor;
+                ctx.lineWidth = 2.6;
+                if (hasAlert) ctx.setLineDash([6, 5]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            });
+
+            const nw = Math.max(82, NODE_WIDTH * scale);
+            const nh = Math.max(38, NODE_HEIGHT * scale);
+            graphNodes.forEach((n) => {
+                const nx = n.x * scale + offsetX;
+                const ny = n.y * scale + offsetY;
+                const hasAlert = Boolean((alerts || {})[n.id]);
+                const meta = NODE_CATALOG[n.type];
+                const label = meta ? meta.label : n.type;
+
+                drawRoundedRect(ctx, nx, ny, nw, nh, 8);
+                ctx.fillStyle = '#18181B';
+                ctx.fill();
+                ctx.strokeStyle = hasAlert ? '#F43F5E' : '#3F3F46';
+                ctx.lineWidth = hasAlert ? 2.2 : 1.5;
+                ctx.stroke();
+
+                ctx.fillStyle = hasAlert ? '#FECDD3' : '#F4F4F5';
+                ctx.font = `600 ${Math.max(11, Math.round(13 * scale))}px "JetBrains Mono", monospace`;
+                drawTruncatedText(ctx, label, nx + nw / 2, ny + nh / 2 + 4, nw - 12, 'center');
+            });
+        }
+
         function exportMatchResultPNG() {
+            const W = 1600, H = 1040;
             const canvas = document.createElement('canvas');
-            canvas.width = 1600;
-            canvas.height = 1040;
+            canvas.width = W;
+            canvas.height = H;
             const ctx = canvas.getContext('2d');
 
             const m = getActiveModeObj();
@@ -3327,237 +3536,233 @@ socket.on('match:verdict', {
             const yourEval = evaluateGraph(nodes, edges, currentTrack);
             const oppData = getOpponentVerdictData();
             const oppEval = oppData.evalRes;
+            const diff = yourEval.total - oppEval.total;
 
             // Background
             ctx.fillStyle = '#0A0A0B';
-            ctx.fillRect(0, 0, 1600, 1040);
+            ctx.fillRect(0, 0, W, H);
 
-            // Subtle dot grid
-            ctx.fillStyle = 'rgba(113,113,122,0.18)';
-            for (let gx = 24; gx < 1600; gx += 32) {
-                for (let gy = 24; gy < 1040; gy += 32) {
-                    ctx.fillRect(gx, gy, 2, 2);
-                }
-            }
+            // Top header band
+            ctx.fillStyle = '#111113';
+            ctx.fillRect(0, 0, W, 92);
+            ctx.strokeStyle = '#27272A';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, 92);
+            ctx.lineTo(W, 92);
+            ctx.stroke();
 
-            const drawRoundRect = (x, y, w, h, r, fill, stroke) => {
-                ctx.beginPath();
-                ctx.roundRect(x, y, w, h, r);
-                if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-                if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
-            };
-
-            // Header Meta
-            ctx.fillStyle = '#F4F4F5';
-            ctx.font = '700 28px "IBM Plex Sans Thai", Inter, sans-serif';
-            ctx.fillText(`ArchDuel · ${m.shortLabel[currentLang]} · ${d.title[currentLang]}`, 48, 58);
-
-            ctx.fillStyle = '#A1A1AA';
-            ctx.font = '500 18px "IBM Plex Sans Thai", Inter, sans-serif';
-            ctx.fillText(`${scen.title[currentLang]}  |  ${scen.load}  |  ${scen.sla}`, 48, 88);
-
-            // Symmetric Face-Off Header Cards
-            const diff = yourEval.total - oppEval.total;
-            const leftVerdict = diff > 0 ? 'VICTORY' : (diff < 0 ? 'DEFEAT' : 'DRAW');
-            const rightVerdict = diff < 0 ? 'VICTORY' : (diff > 0 ? 'DEFEAT' : 'DRAW');
-
-            // Left Card (Name + Score flush RIGHT)
-            drawRoundRect(48, 114, 700, 132, 16, '#141417', 'rgba(59,130,246,0.55)');
-            ctx.fillStyle = diff > 0 ? '#34D399' : (diff < 0 ? '#FB7185' : '#FBBF24');
-            ctx.font = '700 18px "JetBrains Mono", monospace';
-            ctx.fillText(leftVerdict, 74, 156);
-            ctx.fillStyle = '#93C5FD';
-            ctx.font = '600 15px "JetBrains Mono", monospace';
-            ctx.fillText(TRACK_RULES[currentTrack].short, 74, 184);
-
-            // Score box flush right of left card
-            drawRoundRect(616, 134, 112, 92, 14, 'rgba(59,130,246,0.18)', 'rgba(59,130,246,0.6)');
-            ctx.fillStyle = '#93C5FD';
-            ctx.font = '800 44px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#3B82F6';
+            drawRoundedRect(ctx, 48, 24, 44, 44, 10);
+            ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '800 22px Inter, sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText(String(yourEval.total), 672, 190);
-            ctx.fillStyle = '#BFDBFE';
-            ctx.font = '600 13px "JetBrains Mono", monospace';
-            ctx.fillText('/ 100', 672, 212);
+            ctx.fillText('AD', 70, 54);
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#F4F4F5';
+            ctx.font = '800 26px "IBM Plex Sans Thai", Inter, sans-serif';
+            ctx.fillText('ArchDuel — Match Verdict Card', 108, 48);
+            ctx.fillStyle = '#A1A1AA';
+            ctx.font = '500 15px "JetBrains Mono", monospace';
+            drawTruncatedText(ctx, `${m.shortLabel[currentLang]}  ·  ${d.title[currentLang]}  ·  ${scen.title[currentLang]}`, 108, 72, 1120, 'left');
 
             ctx.textAlign = 'right';
-            ctx.fillStyle = '#FAFAFA';
-            ctx.font = '800 34px "IBM Plex Sans Thai", Inter, sans-serif';
-            ctx.fillText(playerName, 600, 182);
-            ctx.fillStyle = '#A1A1AA';
-            ctx.font = '500 16px "JetBrains Mono", monospace';
-            ctx.fillText(`${formatMoney(yourEval.totalCost, 'short')} · p99 ${yourEval.nodeCount ? yourEval.p99 + 'ms' : '--'}`, 600, 212);
+            ctx.fillStyle = '#71717A';
+            ctx.font = '500 14px "JetBrains Mono", monospace';
+            const stamp = new Date().toLocaleString(currentLang === 'th' ? 'th-TH' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' });
+            ctx.fillText(stamp, W - 48, 52);
 
-            // Center VS Circle
+            // Broadcast Face-Off cards
+            const cardY = 122, cardH = 148, cardW = 682;
+            // Left Blue Card
+            drawRoundedRect(ctx, 48, cardY, cardW, cardH, 18);
+            ctx.fillStyle = '#111113';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(59,130,246,0.55)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            const leftStatus = diff > 0 ? (currentLang === 'th' ? '🏆 WINNER' : '🏆 WINNER') : (diff < 0 ? (currentLang === 'th' ? 'RUNNER-UP' : 'RUNNER-UP') : 'DRAW');
+            ctx.fillStyle = diff > 0 ? '#34D399' : (diff < 0 ? '#FB7185' : '#FBBF24');
+            ctx.font = '700 15px "JetBrains Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(leftStatus, 74, cardY + 52);
+            ctx.fillStyle = '#93C5FD';
+            ctx.font = '600 14px "JetBrains Mono", monospace';
+            drawTruncatedText(ctx, `${TRACK_RULES[currentTrack].short} · ${m.tracks[currentTrack].title[currentLang]}`, 74, cardY + 80, 280, 'left');
+            ctx.fillStyle = '#A1A1AA';
+            ctx.font = '500 14px "JetBrains Mono", monospace';
+            ctx.fillText(`${formatMoney(yourEval.totalCost, 'short')} · p99 ~${yourEval.nodeCount ? yourEval.p99 + 'ms' : '--'}`, 74, cardY + 112);
+
+            drawRoundedRect(ctx, 566, cardY + 26, 136, 96, 14);
+            ctx.fillStyle = 'rgba(59,130,246,0.16)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(59,130,246,0.6)';
+            ctx.stroke();
+            ctx.fillStyle = '#93C5FD';
+            ctx.font = '800 50px "JetBrains Mono", monospace';
             ctx.textAlign = 'center';
+            ctx.fillText(String(yourEval.total), 634, cardY + 80);
+            ctx.fillStyle = '#BFDBFE';
+            ctx.font = '600 14px "JetBrains Mono", monospace';
+            ctx.fillText('/ 100', 634, cardY + 106);
+
+            ctx.fillStyle = '#F4F4F5';
+            ctx.font = '800 34px "IBM Plex Sans Thai", Inter, sans-serif';
+            drawTruncatedText(ctx, playerName, 548, cardY + 82, 240, 'right');
+
+            // Center VS Pill
             ctx.beginPath();
-            ctx.arc(800, 180, 32, 0, Math.PI * 2);
+            ctx.arc(W / 2, cardY + cardH / 2 - 6, 38, 0, Math.PI * 2);
             ctx.fillStyle = '#18181B';
             ctx.fill();
             ctx.strokeStyle = '#3F3F46';
             ctx.lineWidth = 2;
             ctx.stroke();
             ctx.fillStyle = '#F4F4F5';
-            ctx.font = '800 20px "JetBrains Mono", monospace';
-            ctx.fillText('VS', 800, 187);
-
-            // Right Card (Score + Name flush LEFT)
-            drawRoundRect(852, 114, 700, 132, 16, '#141417', 'rgba(244,63,94,0.55)');
-            drawRoundRect(872, 134, 112, 92, 14, 'rgba(244,63,94,0.18)', 'rgba(244,63,94,0.6)');
-            ctx.fillStyle = '#FDA4AF';
-            ctx.font = '800 44px "JetBrains Mono", monospace';
+            ctx.font = '800 24px "JetBrains Mono", monospace';
             ctx.textAlign = 'center';
-            ctx.fillText(String(oppEval.total), 928, 190);
-            ctx.fillStyle = '#FECDD3';
-            ctx.font = '600 13px "JetBrains Mono", monospace';
-            ctx.fillText('/ 100', 928, 212);
+            ctx.fillText('VS', W / 2, cardY + cardH / 2 + 2);
+            ctx.fillStyle = diff > 0 ? '#34D399' : (diff < 0 ? '#FB7185' : '#FBBF24');
+            ctx.font = '700 15px "JetBrains Mono", monospace';
+            ctx.fillText(diff === 0 ? 'DRAW' : (diff > 0 ? `+${diff}` : String(diff)), W / 2, cardY + cardH - 12);
 
-            ctx.textAlign = 'left';
-            ctx.fillStyle = '#FAFAFA';
-            ctx.font = '800 34px "IBM Plex Sans Thai", Inter, sans-serif';
-            ctx.fillText(oppData.name, 1000, 182);
-            ctx.fillStyle = '#A1A1AA';
-            ctx.font = '500 16px "JetBrains Mono", monospace';
-            ctx.fillText(`${formatMoney(oppEval.totalCost, 'short')} · p99 ${oppEval.nodeCount ? oppEval.p99 + 'ms' : '--'}`, 1000, 212);
+            // Right Red Card
+            const rx = W - 48 - cardW;
+            drawRoundedRect(ctx, rx, cardY, cardW, cardH, 18);
+            ctx.fillStyle = '#111113';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(244,63,94,0.55)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
 
-            ctx.textAlign = 'right';
-            ctx.fillStyle = diff < 0 ? '#34D399' : (diff > 0 ? '#FB7185' : '#FBBF24');
-            ctx.font = '700 18px "JetBrains Mono", monospace';
-            ctx.fillText(rightVerdict, 1526, 156);
+            drawRoundedRect(ctx, rx + 28, cardY + 26, 136, 96, 14);
+            ctx.fillStyle = 'rgba(244,63,94,0.16)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(244,63,94,0.6)';
+            ctx.stroke();
             ctx.fillStyle = '#FDA4AF';
-            ctx.font = '600 15px "JetBrains Mono", monospace';
-            ctx.fillText(TRACK_RULES[oppData.track].short, 1526, 184);
+            ctx.font = '800 50px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(String(oppEval.total), rx + 96, cardY + 80);
+            ctx.fillStyle = '#FECDD3';
+            ctx.font = '600 14px "JetBrains Mono", monospace';
+            ctx.fillText('/ 100', rx + 96, cardY + 106);
 
-            ctx.textAlign = 'left';
-
-            // Helper to draw a graph panel on canvas
-            const drawGraphBox = (bx, by, bw, bh, title, gNodes, gEdges, accent) => {
-                drawRoundRect(bx, by, bw, bh, 16, '#111113', '#27272A');
-                ctx.fillStyle = accent;
-                ctx.font = '700 18px "IBM Plex Sans Thai", Inter, sans-serif';
-                ctx.fillText(title, bx + 20, by + 34);
-
-                const innerY = by + 50;
-                const innerH = bh - 66;
-                if (!gNodes || gNodes.length === 0) {
-                    ctx.fillStyle = '#71717A';
-                    ctx.font = '600 16px "JetBrains Mono", monospace';
-                    ctx.textAlign = 'center';
-                    ctx.fillText('Empty Board (0 Nodes)', bx + bw / 2, innerY + innerH / 2);
-                    ctx.textAlign = 'left';
-                    return;
-                }
-
-                let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-                gNodes.forEach((n) => {
-                    minX = Math.min(minX, n.x);
-                    minY = Math.min(minY, n.y);
-                    maxX = Math.max(maxX, n.x + NODE_WIDTH);
-                    maxY = Math.max(maxY, n.y + NODE_HEIGHT);
-                });
-                const spanX = Math.max(240, maxX - minX);
-                const spanY = Math.max(140, maxY - minY);
-                const sc = Math.min((bw - 56) / spanX, (innerH - 36) / spanY, 0.88);
-                const ox = bx + (bw - spanX * sc) / 2 - minX * sc;
-                const oy = innerY + (innerH - spanY * sc) / 2 - minY * sc;
-                const map = new Map(gNodes.map((n) => [n.id, n]));
-
-                // Edges
-                ctx.strokeStyle = accent;
-                ctx.globalAlpha = 0.65;
-                ctx.lineWidth = 2.2;
-                (gEdges || []).forEach((e) => {
-                    const a = map.get(e.from);
-                    const b = map.get(e.to);
-                    if (!a || !b) return;
-                    ctx.beginPath();
-                    ctx.moveTo((a.x + NODE_WIDTH / 2) * sc + ox, (a.y + NODE_HEIGHT / 2) * sc + oy);
-                    ctx.lineTo((b.x + NODE_WIDTH / 2) * sc + ox, (b.y + NODE_HEIGHT / 2) * sc + oy);
-                    ctx.stroke();
-                });
-                ctx.globalAlpha = 1;
-
-                // Nodes
-                gNodes.forEach((n) => {
-                    const nx = n.x * sc + ox;
-                    const ny = n.y * sc + oy;
-                    const nw = Math.max(88, NODE_WIDTH * sc);
-                    const nh = Math.max(40, NODE_HEIGHT * sc);
-                    drawRoundRect(nx, ny, nw, nh, 8, '#18181B', accent);
-                    ctx.fillStyle = '#F4F4F5';
-                    ctx.font = '700 12px "IBM Plex Sans Thai", Inter, sans-serif';
-                    const lbl = (NODE_CATALOG[n.type] ? NODE_CATALOG[n.type].label : n.type).slice(0, 18);
-                    ctx.fillText(lbl, nx + 8, ny + nh / 2 + 4);
-                });
-            };
-
-            drawGraphBox(48, 272, 736, 440, `${playerName} (${yourEval.nodeCount} nodes)`, nodes, edges, '#3B82F6');
-            drawGraphBox(816, 272, 736, 440, `${oppData.name} (${oppEval.nodeCount} nodes)`, oppData.nodes, oppData.edges, '#F43F5E');
-
-            // Bottom Category Breakdown Panel
-            drawRoundRect(48, 738, 1504, 250, 16, '#111113', '#27272A');
             ctx.fillStyle = '#F4F4F5';
-            ctx.font = '700 20px "IBM Plex Sans Thai", Inter, sans-serif';
-            ctx.fillText(t('sdBreakdownTitle'), 76, 778);
+            ctx.font = '800 34px "IBM Plex Sans Thai", Inter, sans-serif';
+            drawTruncatedText(ctx, oppData.name, rx + 184, cardY + 82, 240, 'left');
 
+            const rightStatus = diff < 0 ? '🏆 WINNER' : (diff > 0 ? 'RUNNER-UP' : 'DRAW');
+            ctx.fillStyle = diff < 0 ? '#34D399' : (diff > 0 ? '#FB7185' : '#FBBF24');
+            ctx.font = '700 15px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(rightStatus, rx + cardW - 26, cardY + 52);
+            ctx.fillStyle = '#FDA4AF';
+            ctx.font = '600 14px "JetBrains Mono", monospace';
+            drawTruncatedText(ctx, `${TRACK_RULES[oppData.track].short} · ${m.tracks[oppData.track].title[currentLang]}`, rx + cardW - 26, cardY + 80, 260, 'right');
+            ctx.fillStyle = '#A1A1AA';
+            ctx.font = '500 14px "JetBrains Mono", monospace';
+            ctx.fillText(`${formatMoney(oppEval.totalCost, 'short')} · p99 ~${oppEval.nodeCount ? oppEval.p99 + 'ms' : '--'}`, rx + cardW - 26, cardY + 112);
+
+            // Side-by-side mini boards
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#93C5FD';
+            ctx.font = '700 17px "IBM Plex Sans Thai", Inter, sans-serif';
+            ctx.fillText(`${playerName} (${nodes.length} nodes · ${edges.length} edges)`, 48, 314);
+            drawMiniBoardOnCanvas(ctx, 48, 328, 738, 376, nodes, edges, yourEval.alerts, '#3B82F6');
+
+            ctx.fillStyle = '#FDA4AF';
+            ctx.font = '700 17px "IBM Plex Sans Thai", Inter, sans-serif';
+            ctx.fillText(`${oppData.name} (${oppData.nodes.length} nodes · ${oppData.edges.length} edges)`, 814, 314);
+            drawMiniBoardOnCanvas(ctx, 814, 328, 738, 376, oppData.nodes, oppData.edges, oppEval.alerts, '#F43F5E');
+
+            // 4-category breakdown panel
             const cats = [
-                { name: t('catScale'),   max: 35, y: yourEval.scale,   o: oppEval.scale },
-                { name: t('catLatency'), max: 25, y: yourEval.latency, o: oppEval.latency },
-                { name: t('catAvail'),   max: 20, y: yourEval.avail,   o: oppEval.avail },
-                { name: t('catCost'),    max: 20, y: yourEval.cost,    o: oppEval.cost }
+                { label: t('catScale'),   max: 35, you: yourEval.scale,   opp: oppEval.scale },
+                { label: t('catLatency'), max: 25, you: yourEval.latency, opp: oppEval.latency },
+                { label: t('catAvail'),   max: 20, you: yourEval.avail,   opp: oppEval.avail },
+                { label: t('catCost'),    max: 20, you: yourEval.cost,    opp: oppEval.cost }
             ];
+            drawRoundedRect(ctx, 48, 734, W - 96, 224, 16);
+            ctx.fillStyle = '#111113';
+            ctx.fill();
+            ctx.strokeStyle = '#27272A';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#F4F4F5';
+            ctx.font = '700 18px "IBM Plex Sans Thai", Inter, sans-serif';
+            ctx.fillText(t('sdBreakdownTitle'), 76, 772);
 
             cats.forEach((c, idx) => {
                 const col = idx % 2;
                 const row = Math.floor(idx / 2);
-                const cx = 76 + col * 740;
-                const cy = 804 + row * 82;
+                const gx = 76 + col * 736;
+                const gy = 804 + row * 72;
+                const gw = 696;
 
+                ctx.textAlign = 'left';
                 ctx.fillStyle = '#E4E4E7';
-                ctx.font = '600 16px "IBM Plex Sans Thai", Inter, sans-serif';
-                ctx.fillText(`${c.name} (Max ${c.max})`, cx, cy + 16);
+                ctx.font = '600 15px "IBM Plex Sans Thai", Inter, sans-serif';
+                ctx.fillText(c.label, gx, gy);
 
                 // Player bar
-                drawRoundRect(cx, cy + 26, 330, 12, 6, '#18181B', null);
-                drawRoundRect(cx, cy + 26, Math.max(4, Math.round((c.y / c.max) * 330)), 12, 6, '#3B82F6', null);
                 ctx.fillStyle = '#93C5FD';
                 ctx.font = '700 14px "JetBrains Mono", monospace';
-                ctx.fillText(`${c.y}/${c.max}`, cx + 340, cy + 37);
+                ctx.fillText(`${c.you}/${c.max}`, gx, gy + 24);
+                drawRoundedRect(ctx, gx + 68, gy + 12, gw - 68, 12, 6);
+                ctx.fillStyle = '#27272A';
+                ctx.fill();
+                if (c.you > 0) {
+                    drawRoundedRect(ctx, gx + 68, gy + 12, Math.max(8, ((gw - 68) * c.you) / c.max), 12, 6);
+                    ctx.fillStyle = '#3B82F6';
+                    ctx.fill();
+                }
 
-                // Opp bar
-                drawRoundRect(cx + 410, cy + 26, 230, 12, 6, '#18181B', null);
-                drawRoundRect(cx + 410, cy + 26, Math.max(4, Math.round((c.o / c.max) * 230)), 12, 6, '#F43F5E', null);
+                // Opponent bar
                 ctx.fillStyle = '#FDA4AF';
-                ctx.fillText(`${c.o}/${c.max}`, cx + 650, cy + 37);
+                ctx.fillText(`${c.opp}/${c.max}`, gx, gy + 46);
+                drawRoundedRect(ctx, gx + 68, gy + 34, gw - 68, 12, 6);
+                ctx.fillStyle = '#27272A';
+                ctx.fill();
+                if (c.opp > 0) {
+                    drawRoundedRect(ctx, gx + 68, gy + 34, Math.max(8, ((gw - 68) * c.opp) / c.max), 12, 6);
+                    ctx.fillStyle = '#F43F5E';
+                    ctx.fill();
+                }
             });
 
-            // Footer Stamp
+            // Footer watermark
+            ctx.textAlign = 'center';
             ctx.fillStyle = '#71717A';
             ctx.font = '500 14px "JetBrains Mono", monospace';
-            ctx.fillText('Generated by ArchDuel · 1v1 System Architecture Battle Arena', 48, 1018);
+            ctx.fillText('ArchDuel · 1v1 System Architecture Arena · Deterministic 0–100 Engine', W / 2, 1002);
 
             const dataUrl = canvas.toDataURL('image/png');
-            const fileName = `ArchDuel-${currentMode}-${playerName}-vs-${oppData.name}.png`.replace(/[^a-zA-Z0-9._-]/g, '_');
+            const safeName = (playerName + '-vs-' + oppData.name).replace(/[^a-zA-Z0-9_-]/g, '_');
+            const filename = `ArchDuel-${safeName}-${yourEval.total}vs${oppEval.total}.png`;
 
-            const img = document.getElementById('pngPreviewImage');
-            const link = document.getElementById('pngDownloadLink');
-            if (img) img.src = dataUrl;
-            if (link) {
-                link.href = dataUrl;
-                link.download = fileName;
+            const dl = document.getElementById('pngDownloadLink');
+            if (dl) {
+                dl.href = dataUrl;
+                dl.download = filename;
             }
+            const img = document.getElementById('pngPreviewImage');
+            if (img) img.src = dataUrl;
             document.getElementById('pngPreviewModal').classList.remove('hidden');
 
-            // Trigger automatic download
             try {
                 const a = document.createElement('a');
                 a.href = dataUrl;
-                a.download = fileName;
+                a.download = filename;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
-            } catch (err) {
-                // Fallback handled via preview modal link
+            } catch (e) {
+                // Preview modal allows manual right-click / download link fallback
             }
         }
 
@@ -3566,9 +3771,19 @@ socket.on('match:verdict', {
         }
 
         // =====================================================================
-        // O. ONLINE 1v1 REAL-TIME ROOM ENGINE (WebRTC PeerJS)
+        // O. ONLINE 1v1 REAL-TIME & DATABASE ENGINE (Supabase Realtime + SQL)
         // =====================================================================
-        const PEER_PREFIX = 'archduel-p2p-v2-';
+        function initSupabaseClient() {
+            if (supabaseClient) return supabaseClient;
+            if (window.supabase && typeof window.supabase.createClient === 'function') {
+                try {
+                    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+                } catch (e) {
+                    console.warn('Supabase init failed:', e);
+                }
+            }
+            return supabaseClient;
+        }
 
         function setPlayMode(mode) {
             const wasOnline = playMode === 'online';
@@ -3590,7 +3805,7 @@ socket.on('match:verdict', {
                 : 'text-left p-3.5 rounded-xl bg-canvas border border-hairline hover:border-emerald-500/60 transition flex items-center justify-between gap-3 opacity-80';
 
             soloTag.innerText = !isOnline ? 'ACTIVE' : 'SOLO';
-            onlineTag.innerText = isOnline ? 'ACTIVE' : 'P2P LIVE';
+            onlineTag.innerText = isOnline ? 'ACTIVE' : 'REALTIME';
             panel.classList.toggle('hidden', !isOnline);
 
             if (oppInput) {
@@ -3628,48 +3843,156 @@ socket.on('match:verdict', {
             if (dot) dot.className = `w-2.5 h-2.5 rounded-full ${ok ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'}`;
         }
 
+        function flattenPresences(presenceState) {
+            const list = [];
+            Object.keys(presenceState || {}).forEach((key) => {
+                (presenceState[key] || []).forEach((meta) => {
+                    list.push({ key, ...meta });
+                });
+            });
+            return list;
+        }
+
+        function bindRealtimeChannel(channel) {
+            channel.on('broadcast', { event: 'msg' }, ({ payload }) => {
+                if (!payload || payload.senderId === onlineClientId) return;
+                handleOnlineMessage(payload);
+            });
+
+            channel.on('presence', { event: 'sync' }, () => {
+                if (!realtimeChannel || realtimeChannel !== channel) return;
+                const presences = flattenPresences(channel.presenceState());
+                const others = presences.filter((p) => p.clientId && p.clientId !== onlineClientId);
+
+                if (onlineRole === 'host') {
+                    const guest = others.find((p) => p.role === 'guest') || others[0];
+                    if (guest) {
+                        if (!onlinePeerConnected || onlineGuestClientId !== guest.clientId) {
+                            onlinePeerConnected = true;
+                            onlineGuestClientId = guest.clientId;
+                            if (guest.name) setOpponentName(guest.name);
+                            document.getElementById('onlineRoomSetupControls').classList.add('hidden');
+                            document.getElementById('onlineActiveRoomBox').classList.remove('hidden');
+                            document.getElementById('activeRoomCodeDisplay').innerText = onlineRoomCode;
+                            document.getElementById('onlineRoleSummary').innerText = currentLang === 'th'
+                                ? `Host · คู่แข่ง ${opponentName} พร้อมแล้ว!`
+                                : `Host · ${opponentName} joined!`;
+                            document.getElementById('onlinePeerSummary').innerText = currentLang === 'th'
+                                ? 'ซิงก์โจทย์ เวลา และสายสถาปัตยกรรมอัตโนมัติ (Blind Scoring)'
+                                : 'Mode, timer, and opposite track auto-synced (Blind Scoring)';
+                            setOnlineStatus(currentLang === 'th' ? 'เชื่อมต่อคู่แข่งสำเร็จ!' : 'Opponent Connected!', true);
+                            sendOnlineMessage({ type: 'HELLO', name: playerName, role: 'host' });
+                            syncHostRoomSettings();
+                            renderModeSelector();
+                            renderDifficultySelector();
+                            updateModeTextsUI();
+                        }
+                    } else if (onlinePeerConnected) {
+                        onlinePeerConnected = false;
+                        onlineGuestClientId = null;
+                        setOnlineStatus(currentLang === 'th' ? 'คู่แข่งตัดการเชื่อมต่อ' : 'Opponent disconnected', false);
+                        document.getElementById('onlineRoleSummary').innerText = currentLang === 'th' ? 'คู่แข่งออกจากห้องแล้ว' : 'Opponent left the room';
+                        updateModeTextsUI();
+                    }
+                } else if (onlineRole === 'guest') {
+                    const host = others.find((p) => p.role === 'host');
+                    const otherGuests = others.filter((p) => p.role === 'guest');
+
+                    if (onlineJoinPending && otherGuests.length > 0 && host) {
+                        leaveOnlineRoom(true);
+                        setOnlineStatus(currentLang === 'th' ? 'ห้องนี้มีผู้เล่นครบ 2 คนแล้ว' : 'Room is full (2/2 players)', false);
+                        showToast(currentLang === 'th' ? 'ห้องนี้มีผู้เล่นครบ 2 คนแล้ว' : 'This room already has 2 players', 'warn', false);
+                        return;
+                    }
+
+                    if (host) {
+                        if (guestCheckTimer) {
+                            clearTimeout(guestCheckTimer);
+                            guestCheckTimer = null;
+                        }
+                        if (!onlinePeerConnected) {
+                            onlinePeerConnected = true;
+                            onlineJoinPending = false;
+                            onlineHostClientId = host.clientId;
+                            if (host.name) setOpponentName(host.name);
+                            document.getElementById('onlineRoomSetupControls').classList.add('hidden');
+                            document.getElementById('onlineActiveRoomBox').classList.remove('hidden');
+                            document.getElementById('activeRoomCodeDisplay').innerText = onlineRoomCode;
+                            document.getElementById('onlineRoleSummary').innerText = currentLang === 'th'
+                                ? `Guest · เชื่อมต่อห้องของ ${opponentName} แล้ว`
+                                : `Guest · Connected to ${opponentName}'s room`;
+                            document.getElementById('onlinePeerSummary').innerText = currentLang === 'th'
+                                ? 'ซิงก์โจทย์ เวลา และสายสถาปัตยกรรมอัตโนมัติ (Blind Scoring)'
+                                : 'Mode, timer, and opposite track auto-synced (Blind Scoring)';
+                            setOnlineStatus(currentLang === 'th' ? 'เชื่อมต่อห้องสำเร็จ!' : 'Connected to Host!', true);
+                            sendOnlineMessage({ type: 'HELLO', name: playerName, role: 'guest' });
+                            renderModeSelector();
+                            renderDifficultySelector();
+                            updateModeTextsUI();
+                        }
+                    } else if (onlinePeerConnected) {
+                        onlinePeerConnected = false;
+                        onlineHostClientId = null;
+                        setOnlineStatus(currentLang === 'th' ? 'Host ตัดการเชื่อมต่อ' : 'Host disconnected', false);
+                        document.getElementById('onlineRoleSummary').innerText = currentLang === 'th' ? 'Host ออกจากห้องแล้ว' : 'Host left the room';
+                        updateModeTextsUI();
+                    }
+                }
+            });
+        }
+
         function createOnlineRoom() {
-            if (typeof Peer === 'undefined') {
-                showToast('PeerJS library unavailable offline', 'warn', false);
+            const client = initSupabaseClient();
+            if (!client) {
+                showToast(currentLang === 'th' ? 'ไม่สามารถโหลด Supabase Realtime ได้' : 'Supabase Realtime unavailable', 'warn', false);
                 return;
             }
             leaveOnlineRoom();
             const code = generateRoomCode();
             onlineRoomCode = code;
             onlineRole = 'host';
-            setOnlineStatus(currentLang === 'th' ? 'กำลังเปิดห้อง...' : 'Opening room...', false);
+            onlineHostClientId = onlineClientId;
+            setOnlineStatus(currentLang === 'th' ? 'กำลังเปิดห้องผ่าน Supabase...' : 'Opening Supabase room...', false);
 
-            try {
-                peerInstance = new Peer(PEER_PREFIX + code);
-                peerInstance.on('open', () => {
+            const channel = client.channel('archduel-room-' + code, {
+                config: {
+                    broadcast: { self: false },
+                    presence: { key: onlineClientId }
+                }
+            });
+            realtimeChannel = channel;
+            bindRealtimeChannel(channel);
+
+            channel.subscribe(async (status) => {
+                if (realtimeChannel !== channel) return;
+                if (status === 'SUBSCRIBED') {
+                    await channel.track({
+                        clientId: onlineClientId,
+                        role: 'host',
+                        name: playerName,
+                        joinedAt: Date.now()
+                    });
                     document.getElementById('onlineRoomSetupControls').classList.add('hidden');
                     document.getElementById('onlineActiveRoomBox').classList.remove('hidden');
                     document.getElementById('activeRoomCodeDisplay').innerText = code;
-                    document.getElementById('onlineRoleSummary').innerText = currentLang === 'th' ? 'Host · กำลังรอผู้ท้าชิง...' : 'Host · Waiting for challenger...';
+                    document.getElementById('onlineRoleSummary').innerText = currentLang === 'th'
+                        ? 'Host · กำลังรอผู้ท้าชิง...'
+                        : 'Host · Waiting for challenger...';
+                    document.getElementById('onlinePeerSummary').innerText = currentLang === 'th'
+                        ? 'แชร์รหัส 6 หลักนี้ให้เพื่อนเปิดเว็บเดียวกันแล้วกดเข้าร่วม'
+                        : 'Share this 6-char code with your friend to join.';
                     setOnlineStatus(currentLang === 'th' ? `ห้อง ${code} พร้อมแล้ว` : `Room ${code} Ready`, true);
                     updateModeTextsUI();
-                });
-
-                peerInstance.on('connection', (conn) => {
-                    if (peerConn && peerConn.open) {
-                        conn.close();
-                        return;
-                    }
-                    peerConn = conn;
-                    bindPeerConnection(conn);
-                });
-
-                peerInstance.on('error', (err) => {
-                    setOnlineStatus(`Error: ${err.type || 'network'}`, false);
-                });
-            } catch (e) {
-                setOnlineStatus('Connection error', false);
-            }
+                } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+                    setOnlineStatus(currentLang === 'th' ? 'เชื่อมต่อห้องไม่สำเร็จ' : 'Room connection error', false);
+                }
+            });
         }
 
         function joinOnlineRoom() {
-            if (typeof Peer === 'undefined') {
-                showToast('PeerJS library unavailable offline', 'warn', false);
+            const client = initSupabaseClient();
+            if (!client) {
+                showToast(currentLang === 'th' ? 'ไม่สามารถโหลด Supabase Realtime ได้' : 'Supabase Realtime unavailable', 'warn', false);
                 return;
             }
             const raw = (document.getElementById('joinRoomCodeInput').value || '').trim().toUpperCase();
@@ -3680,56 +4003,58 @@ socket.on('match:verdict', {
             leaveOnlineRoom();
             onlineRoomCode = raw;
             onlineRole = 'guest';
+            onlineJoinPending = true;
             setOnlineStatus(currentLang === 'th' ? `กำลังเชื่อมห้อง ${raw}...` : `Joining ${raw}...`, false);
 
-            try {
-                peerInstance = new Peer();
-                peerInstance.on('open', () => {
-                    const conn = peerInstance.connect(PEER_PREFIX + raw, { reliable: true });
-                    peerConn = conn;
-                    bindPeerConnection(conn);
-                });
-                peerInstance.on('error', (err) => {
-                    setOnlineStatus(currentLang === 'th' ? 'ไม่พบห้องหรือเชื่อมต่อไม่ได้' : `Failed: ${err.type}`, false);
-                });
-            } catch (e) {
-                setOnlineStatus('Join failed', false);
-            }
-        }
-
-        function bindPeerConnection(conn) {
-            conn.on('open', () => {
-                onlinePeerConnected = true;
-                document.getElementById('onlineRoomSetupControls').classList.add('hidden');
-                document.getElementById('onlineActiveRoomBox').classList.remove('hidden');
-                document.getElementById('activeRoomCodeDisplay').innerText = onlineRoomCode;
-                setOnlineStatus(currentLang === 'th' ? 'เชื่อมต่อคู่แข่งสำเร็จ!' : 'Opponent Connected!', true);
-
-                sendOnlineMessage({ type: 'HELLO', name: playerName, role: onlineRole });
-                if (onlineRole === 'host') {
-                    syncHostRoomSettings();
+            const channel = client.channel('archduel-room-' + raw, {
+                config: {
+                    broadcast: { self: false },
+                    presence: { key: onlineClientId }
                 }
-                renderModeSelector();
-                renderDifficultySelector();
-                updateModeTextsUI();
             });
+            realtimeChannel = channel;
+            bindRealtimeChannel(channel);
 
-            conn.on('data', (msg) => {
-                handleOnlineMessage(msg);
-            });
+            channel.subscribe(async (status) => {
+                if (realtimeChannel !== channel) return;
+                if (status === 'SUBSCRIBED') {
+                    await channel.track({
+                        clientId: onlineClientId,
+                        role: 'guest',
+                        name: playerName,
+                        joinedAt: Date.now()
+                    });
+                    sendOnlineMessage({ type: 'HELLO', name: playerName, role: 'guest' });
 
-            conn.on('close', () => {
-                onlinePeerConnected = false;
-                setOnlineStatus(currentLang === 'th' ? 'คู่แข่งตัดการเชื่อมต่อ' : 'Opponent disconnected', false);
-                document.getElementById('onlineRoleSummary').innerText = currentLang === 'th' ? 'คู่แข่งออกจากห้องแล้ว' : 'Opponent left the room';
-                updateModeTextsUI();
+                    guestCheckTimer = setTimeout(() => {
+                        if (realtimeChannel === channel && !onlinePeerConnected) {
+                            leaveOnlineRoom(true);
+                            setOnlineStatus(
+                                currentLang === 'th' ? `ไม่พบห้อง ${raw} หรือ Host ปิดห้องไปแล้ว` : `Room ${raw} not found / Host offline`,
+                                false
+                            );
+                            showToast(
+                                currentLang === 'th' ? `ไม่พบห้อง ${raw} — กรุณาตรวจรหัสอีกครั้ง` : `Room ${raw} not found`,
+                                'warn',
+                                false
+                            );
+                        }
+                    }, 3500);
+                } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+                    leaveOnlineRoom(true);
+                    setOnlineStatus(currentLang === 'th' ? 'ไม่พบห้องหรือเชื่อมต่อไม่ได้' : `Failed: ${status}`, false);
+                }
             });
         }
 
         function sendOnlineMessage(payload) {
-            if (playMode === 'online' && peerConn && peerConn.open) {
+            if (playMode === 'online' && realtimeChannel) {
                 try {
-                    peerConn.send(payload);
+                    realtimeChannel.send({
+                        type: 'broadcast',
+                        event: 'msg',
+                        payload: { ...payload, senderId: onlineClientId }
+                    });
                 } catch (e) {
                     // ignore transient send errors
                 }
@@ -3737,104 +4062,140 @@ socket.on('match:verdict', {
         }
 
         function syncHostRoomSettings() {
-            if (playMode === 'online' && onlineRole === 'host' && onlinePeerConnected) {
-                sendOnlineMessage({
-                    type: 'ROOM_SYNC',
-                    mode: currentMode,
-                    difficulty: currentDifficulty,
-                    hostTrack: currentTrack,
-                    hostName: playerName
-                });
-            }
+            if (playMode !== 'online' || onlineRole !== 'host' || !realtimeChannel) return;
+            sendOnlineMessage({
+                type: 'ROOM_SYNC',
+                mode: currentMode,
+                difficulty: currentDifficulty,
+                hostTrack: currentTrack,
+                hostName: playerName
+            });
         }
 
         function notifyOnlineNodeCount() {
-            if (playMode === 'online' && isMatchActive && !isMatchFinished) {
-                sendOnlineMessage({ type: 'NODE_COUNT', count: nodes.length });
-            }
+            if (playMode !== 'online' || !realtimeChannel || !isMatchActive || isMatchFinished) return;
+            sendOnlineMessage({
+                type: 'RIVAL_PROGRESS',
+                nodeCount: nodes.length,
+                submitted: hasSubmittedOnline
+            });
         }
 
         function handleOnlineMessage(msg) {
             if (!msg || !msg.type) return;
-            switch (msg.type) {
-                case 'HELLO':
-                case 'NAME_UPDATE':
-                    setOpponentName(msg.name || 'Challenger');
-                    document.getElementById('onlineRoleSummary').innerText = onlineRole === 'host'
-                        ? (currentLang === 'th' ? `Host · คู่แข่ง ${opponentName} พร้อมแล้ว!` : `Host · ${opponentName} joined!`)
-                        : (currentLang === 'th' ? `Guest · เชื่อมต่อห้องของ ${opponentName} แล้ว` : `Guest · Connected to ${opponentName}'s room`);
-                    document.getElementById('onlinePeerSummary').innerText = currentLang === 'th'
-                        ? 'ซิงก์โจทย์ เวลา และสายสถาปัตยกรรมอัตโนมัติ (Blind Scoring)'
-                        : 'Mode, timer, and opposite track auto-synced (Blind Scoring)';
-                    updateModeTextsUI();
-                    break;
 
-                case 'ROOM_SYNC':
-                    if (onlineRole === 'guest') {
-                        if (msg.hostName) setOpponentName(msg.hostName);
-                        currentMode = msg.mode || currentMode;
-                        currentDifficulty = msg.difficulty || currentDifficulty;
-                        currentTrack = msg.hostTrack === 'event-driven' ? 'strong-consistency' : 'event-driven';
-                        remainingSeconds = DIFFICULTY_LEVELS[currentDifficulty].seconds;
-                        syncCatalogForMode();
-                        renderModeSelector();
-                        renderDifficultySelector();
-                        updateTimerDisplay();
-                        updateModeTextsUI();
-                        renderToolbox();
+            if (msg.type === 'HELLO') {
+                if (msg.name) setOpponentName(msg.name);
+                if (onlineRole === 'host') {
+                    syncHostRoomSettings();
+                    const sumEl = document.getElementById('onlineRoleSummary');
+                    if (sumEl && onlinePeerConnected) {
+                        sumEl.innerText = currentLang === 'th'
+                            ? `Host · คู่แข่ง ${opponentName} พร้อมแล้ว!`
+                            : `Host · ${opponentName} joined!`;
                     }
-                    break;
-
-                case 'MATCH_START':
-                    if (onlineRole === 'guest') {
-                        if (msg.hostName) setOpponentName(msg.hostName);
-                        currentMode = msg.mode || currentMode;
-                        currentDifficulty = msg.difficulty || currentDifficulty;
-                        currentTrack = msg.hostTrack === 'event-driven' ? 'strong-consistency' : 'event-driven';
-                        beginFreshMatch();
+                } else if (onlineRole === 'guest') {
+                    const sumEl = document.getElementById('onlineRoleSummary');
+                    if (sumEl && onlinePeerConnected) {
+                        sumEl.innerText = currentLang === 'th'
+                            ? `Guest · เชื่อมต่อห้องของ ${opponentName} แล้ว`
+                            : `Guest · Connected to ${opponentName}'s room`;
                     }
-                    break;
-
-                case 'NODE_COUNT':
-                    onlineOppNodeCount = msg.count || 0;
+                }
+                updateModeTextsUI();
+            } else if (msg.type === 'NAME_UPDATE') {
+                if (msg.name) {
+                    setOpponentName(msg.name);
+                    const sumEl = document.getElementById('onlineRoleSummary');
+                    if (sumEl && onlinePeerConnected) {
+                        sumEl.innerText = onlineRole === 'host'
+                            ? (currentLang === 'th' ? `Host · คู่แข่ง ${opponentName} พร้อมแล้ว!` : `Host · ${opponentName} joined!`)
+                            : (currentLang === 'th' ? `Guest · เชื่อมต่อห้องของ ${opponentName} แล้ว` : `Guest · Connected to ${opponentName}'s room`);
+                    }
                     const pill = document.getElementById('onlineRivalStatusPill');
-                    if (pill) {
-                        pill.classList.remove('hidden');
-                        pill.innerText = `● ${opponentName}: ${onlineOppNodeCount} nodes`;
+                    if (pill && !pill.classList.contains('hidden')) {
+                        pill.innerText = oppSubmittedOnline
+                            ? `✓ ${opponentName}: ${currentLang === 'th' ? 'ส่งงานแล้ว' : 'Submitted'}`
+                            : `● ${opponentName}: ${onlineOppNodeCount} nodes`;
                     }
-                    break;
-
-                case 'MATCH_SUBMIT':
-                    oppSubmittedOnline = true;
-                    onlineOppSubmission = msg.submission || null;
-                    pushFeed(
-                        currentLang === 'th' ? `🔔 ${opponentName} ส่งงานเรียบร้อยแล้ว!` : `🔔 ${opponentName} has submitted!`,
-                        'rival'
-                    );
-                    if (hasSubmittedOnline) {
-                        finalizeMatch();
-                    } else {
-                        showToast(
-                            currentLang === 'th' ? `${opponentName} ส่งงานแล้ว! กดส่งงานเมื่อคุณพร้อม` : `${opponentName} submitted! Finish when ready.`,
-                            'info',
-                            false
-                        );
-                    }
-                    break;
+                }
+            } else if (msg.type === 'ROOM_SYNC' && onlineRole === 'guest') {
+                if (GAME_MODES[msg.mode]) currentMode = msg.mode;
+                if (DIFFICULTY_LEVELS[msg.difficulty]) currentDifficulty = msg.difficulty;
+                if (msg.hostTrack) {
+                    currentTrack = msg.hostTrack === 'event-driven' ? 'strong-consistency' : 'event-driven';
+                }
+                if (msg.hostName) setOpponentName(msg.hostName);
+                if (!isMatchActive) {
+                    remainingSeconds = DIFFICULTY_LEVELS[currentDifficulty].seconds;
+                    updateTimerDisplay();
+                }
+                syncCatalogForMode();
+                renderModeSelector();
+                renderDifficultySelector();
+                updateModeTextsUI();
+                renderToolbox();
+            } else if (msg.type === 'MATCH_START' && onlineRole === 'guest') {
+                if (GAME_MODES[msg.mode]) currentMode = msg.mode;
+                if (DIFFICULTY_LEVELS[msg.difficulty]) currentDifficulty = msg.difficulty;
+                if (msg.hostTrack) {
+                    currentTrack = msg.hostTrack === 'event-driven' ? 'strong-consistency' : 'event-driven';
+                }
+                if (msg.hostName) setOpponentName(msg.hostName);
+                beginFreshMatch();
+            } else if (msg.type === 'RIVAL_PROGRESS') {
+                onlineOppNodeCount = Number(msg.nodeCount) || 0;
+                const pill = document.getElementById('onlineRivalStatusPill');
+                if (pill) {
+                    pill.classList.remove('hidden');
+                    pill.innerText = oppSubmittedOnline
+                        ? `✓ ${opponentName}: ${currentLang === 'th' ? 'ส่งงานแล้ว' : 'Submitted'}`
+                        : `● ${opponentName}: ${onlineOppNodeCount} nodes`;
+                }
+            } else if (msg.type === 'MATCH_SUBMIT') {
+                oppSubmittedOnline = true;
+                onlineOppSubmission = msg.submission || null;
+                if (onlineOppSubmission && onlineOppSubmission.name) {
+                    setOpponentName(onlineOppSubmission.name);
+                }
+                const pill = document.getElementById('onlineRivalStatusPill');
+                if (pill) {
+                    pill.classList.remove('hidden');
+                    pill.innerText = `✓ ${opponentName}: ${currentLang === 'th' ? 'ส่งงานแล้ว' : 'Submitted'}`;
+                }
+                pushFeed(
+                    currentLang === 'th'
+                        ? `🔒 ${opponentName} ส่งงานเรียบร้อยแล้ว (ซ่อนคะแนนจนกว่าจะเปิดพร้อมกัน)`
+                        : `🔒 ${opponentName} submitted their architecture (scores hidden)`,
+                    'rival'
+                );
+                if (hasSubmittedOnline && !isMatchFinished) {
+                    finalizeMatch();
+                }
             }
         }
 
-        function leaveOnlineRoom() {
-            if (peerConn) {
-                try { peerConn.close(); } catch (e) {}
-                peerConn = null;
+        function leaveOnlineRoom(keepStatusMsg) {
+            if (guestCheckTimer) {
+                clearTimeout(guestCheckTimer);
+                guestCheckTimer = null;
             }
-            if (peerInstance) {
-                try { peerInstance.destroy(); } catch (e) {}
-                peerInstance = null;
+            if (realtimeChannel) {
+                try {
+                    realtimeChannel.untrack();
+                } catch (e) {}
+                if (supabaseClient) {
+                    try {
+                        supabaseClient.removeChannel(realtimeChannel);
+                    } catch (e) {}
+                }
+                realtimeChannel = null;
             }
             onlineRole = null;
             onlineRoomCode = null;
+            onlineHostClientId = null;
+            onlineGuestClientId = null;
+            onlineJoinPending = false;
             onlinePeerConnected = false;
             hasSubmittedOnline = false;
             oppSubmittedOnline = false;
@@ -3842,12 +4203,257 @@ socket.on('match:verdict', {
 
             const setupEl = document.getElementById('onlineRoomSetupControls');
             const activeEl = document.getElementById('onlineActiveRoomBox');
+            const pill = document.getElementById('onlineRivalStatusPill');
             if (setupEl) setupEl.classList.remove('hidden');
             if (activeEl) activeEl.classList.add('hidden');
-            setOnlineStatus(currentLang === 'th' ? 'พร้อมสร้างหรือเข้าห้อง' : 'Ready to host or join', true);
+            if (pill) pill.classList.add('hidden');
+            if (!keepStatusMsg) {
+                setOnlineStatus(currentLang === 'th' ? 'พร้อมสร้างหรือเข้าห้อง' : 'Ready to host or join', true);
+            }
             renderModeSelector();
             renderDifficultySelector();
             updateModeTextsUI();
+        }
+
+        // ---------------------------------------------------------------------
+        // O.2 SUPABASE POSTGRESQL SAVE & LEADERBOARD MODAL
+        // ---------------------------------------------------------------------
+        async function saveMatchToSupabase() {
+            if (matchSavedToDb) return;
+            const badge = document.getElementById('sdCloudSaveBadge');
+            const setBadge = (text, cls) => {
+                if (!badge) return;
+                badge.classList.remove('hidden');
+                badge.className = `px-2.5 py-1 rounded-lg border font-mono text-[11px] flex items-center gap-1.5 ${cls}`;
+                badge.innerText = text;
+            };
+
+            const client = initSupabaseClient();
+            if (!client) return;
+
+            if (playMode === 'online' && onlineRole === 'guest') {
+                matchSavedToDb = true;
+                setBadge(
+                    currentLang === 'th' ? '☁ บันทึกผลผ่าน Host ลง Supabase' : '☁ Match saved via Host',
+                    'bg-blue-500/15 border-blue-500/35 text-blue-200'
+                );
+                return;
+            }
+
+            matchSavedToDb = true;
+            setBadge(
+                currentLang === 'th' ? '⏳ กำลังบันทึกผลลง Supabase...' : '⏳ Saving to Supabase...',
+                'bg-surface border-hairline text-zinc-300'
+            );
+
+            try {
+                const yourEval = evaluateGraph(nodes, edges, currentTrack);
+                const oppData = getOpponentVerdictData();
+                const oppEval = oppData.evalRes;
+                const scen = getActiveScenario();
+                const safeYourScore = Math.max(0, Math.min(100, Math.round(yourEval.total)));
+                const safeOppScore = Math.max(0, Math.min(100, Math.round(oppEval.total)));
+                const diff = safeYourScore - safeOppScore;
+                const winnerName = diff > 0 ? playerName : (diff < 0 ? oppData.name : null);
+
+                const { data: matchRow, error: matchErr } = await client
+                    .from('matches')
+                    .insert({
+                        room_code: playMode === 'online' ? (onlineRoomCode || null) : null,
+                        play_mode: playMode,
+                        it_mode: currentMode,
+                        difficulty: currentDifficulty,
+                        scenario_title: scen.title[currentLang],
+                        host_name: playerName || 'Architect_01',
+                        guest_name: oppData.name || 'Opponent',
+                        host_track: currentTrack,
+                        guest_track: oppData.track,
+                        host_score: safeYourScore,
+                        guest_score: safeOppScore,
+                        winner_name: winnerName,
+                        status: 'finished',
+                        ended_at: new Date().toISOString()
+                    })
+                    .select('id')
+                    .single();
+
+                if (matchErr || !matchRow) throw matchErr || new Error('Match insert returned no id');
+
+                const submissions = [
+                    {
+                        match_id: matchRow.id,
+                        player_name: playerName || 'Architect_01',
+                        is_ai: false,
+                        track_key: currentTrack,
+                        total_score: safeYourScore,
+                        breakdown_json: {
+                            scale: yourEval.scale,
+                            latency: yourEval.latency,
+                            avail: yourEval.avail,
+                            cost: yourEval.cost,
+                            p99: yourEval.p99,
+                            totalCostUsd: yourEval.totalCost
+                        },
+                        graph_json: {
+                            nodes: nodes.map((n) => ({ ...n })),
+                            edges: edges.map((e) => ({ ...e }))
+                        }
+                    },
+                    {
+                        match_id: matchRow.id,
+                        player_name: oppData.name || 'Opponent',
+                        is_ai: playMode === 'solo',
+                        track_key: oppData.track,
+                        total_score: safeOppScore,
+                        breakdown_json: {
+                            scale: oppEval.scale,
+                            latency: oppEval.latency,
+                            avail: oppEval.avail,
+                            cost: oppEval.cost,
+                            p99: oppEval.p99,
+                            totalCostUsd: oppEval.totalCost
+                        },
+                        graph_json: {
+                            nodes: (oppData.nodes || []).map((n) => ({ ...n })),
+                            edges: (oppData.edges || []).map((e) => ({ ...e }))
+                        }
+                    }
+                ];
+
+                const { error: subErr } = await client.from('match_submissions').insert(submissions);
+                if (subErr) throw subErr;
+
+                setBadge(
+                    currentLang === 'th' ? '☁ บันทึกผลลง Supabase แล้ว' : '☁ Saved to Supabase',
+                    'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                );
+                pushFeed(
+                    currentLang === 'th' ? '☁ บันทึกผลการแข่งขันลงฐานข้อมูลเรียบร้อย' : '☁ Match saved to Supabase database',
+                    'info'
+                );
+            } catch (err) {
+                console.warn('Supabase save failed:', err);
+                matchSavedToDb = false;
+                setBadge(
+                    currentLang === 'th' ? '⚠ บันทึก DB ไม่สำเร็จ (เช็กรัน SQL)' : '⚠ DB save failed (check SQL)',
+                    'bg-amber-500/15 border-amber-500/35 text-amber-200'
+                );
+            }
+        }
+
+        function openLeaderboardModal() {
+            document.getElementById('leaderboardModal').classList.remove('hidden');
+            refreshLeaderboardData();
+        }
+
+        function closeLeaderboardModal() {
+            document.getElementById('leaderboardModal').classList.add('hidden');
+        }
+
+        function switchLeaderboardTab(tab) {
+            activeLeaderboardTab = tab;
+            const rBtn = document.getElementById('lbTabRanks');
+            const hBtn = document.getElementById('lbTabHistory');
+            const rPanel = document.getElementById('lbRanksPanel');
+            const hPanel = document.getElementById('lbHistoryPanel');
+            const isRanks = tab === 'ranks';
+
+            rBtn.className = isRanks
+                ? 'px-3 py-2 text-xs font-semibold border-b-2 border-amber-400 text-amber-200'
+                : 'px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-zinc-400 hover:text-zinc-200';
+            hBtn.className = !isRanks
+                ? 'px-3 py-2 text-xs font-semibold border-b-2 border-blue-400 text-blue-200'
+                : 'px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-zinc-400 hover:text-zinc-200';
+
+            rPanel.classList.toggle('hidden', !isRanks);
+            hPanel.classList.toggle('hidden', isRanks);
+        }
+
+        async function refreshLeaderboardData() {
+            const loadingEl = document.getElementById('lbLoadingState');
+            const errEl = document.getElementById('lbErrorState');
+            const ranksBody = document.getElementById('lbRanksBody');
+            const histBody = document.getElementById('lbHistoryBody');
+
+            loadingEl.classList.remove('hidden');
+            errEl.classList.add('hidden');
+
+            const client = initSupabaseClient();
+            if (!client) {
+                loadingEl.classList.add('hidden');
+                errEl.classList.remove('hidden');
+                errEl.innerText = 'ไม่สามารถโหลดไลบรารี Supabase ได้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต';
+                return;
+            }
+
+            try {
+                const [ranksRes, histRes] = await Promise.all([
+                    client.from('leaderboard_view').select('*').limit(25),
+                    client.from('matches').select('*').order('created_at', { ascending: false }).limit(20)
+                ]);
+
+                if (ranksRes.error) throw ranksRes.error;
+                if (histRes.error) throw histRes.error;
+
+                const ranks = ranksRes.data || [];
+                if (ranks.length === 0) {
+                    ranksBody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-zinc-400 font-mono">ยังไม่มีข้อมูลอันดับ — ลองเล่นและกดส่งงานแมตช์แรกได้เลย!</td></tr>`;
+                } else {
+                    ranksBody.innerHTML = ranks.map((r, i) => {
+                        const rankIcon = i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : String(i + 1)));
+                        return `
+                            <tr class="hover:bg-surface/50 transition">
+                                <td class="py-2.5 px-3 font-mono font-bold text-zinc-200">${rankIcon}</td>
+                                <td class="py-2.5 px-3 font-bold text-zinc-50">${escapeHtml(r.player_name)}</td>
+                                <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-300">${r.wins}</td>
+                                <td class="py-2.5 px-3 text-right font-mono text-zinc-300">${r.matches_played}</td>
+                                <td class="py-2.5 px-3 text-right font-mono text-blue-300">${r.avg_score}</td>
+                                <td class="py-2.5 px-3 text-right font-mono font-semibold text-amber-300">${r.best_score}/100</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+
+                const hist = histRes.data || [];
+                if (hist.length === 0) {
+                    histBody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-zinc-400 font-mono">ยังไม่มีประวัติแมตช์ที่บันทึกไว้</td></tr>`;
+                } else {
+                    histBody.innerHTML = hist.map((m) => {
+                        const modeObj = GAME_MODES[m.it_mode];
+                        const modeLbl = modeObj ? modeObj.shortLabel[currentLang] : m.it_mode;
+                        const dt = m.created_at ? new Date(m.created_at).toLocaleString(currentLang === 'th' ? 'th-TH' : 'en-US', { dateStyle: 'short', timeStyle: 'short' }) : '';
+                        const playBadge = m.play_mode === 'online'
+                            ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-mono">ONLINE</span>'
+                            : '<span class="px-1.5 py-0.5 rounded bg-surface text-zinc-400 text-[10px] font-mono">SOLO</span>';
+                        const winnerTxt = m.winner_name ? escapeHtml(m.winner_name) : (currentLang === 'th' ? 'เสมอ' : 'Draw');
+                        return `
+                            <tr class="hover:bg-surface/50 transition">
+                                <td class="py-2.5 px-3">
+                                    <div class="font-semibold text-zinc-100 flex items-center gap-1.5">${escapeHtml(modeLbl)} ${playBadge}</div>
+                                    <div class="font-mono text-[10px] text-zinc-400 uppercase">${escapeHtml(m.difficulty)}</div>
+                                </td>
+                                <td class="py-2.5 px-3 text-zinc-200">
+                                    <span class="text-blue-300 font-semibold">${escapeHtml(m.host_name)}</span>
+                                    <span class="text-zinc-500 mx-1">vs</span>
+                                    <span class="text-rose-300 font-semibold">${escapeHtml(m.guest_name)}</span>
+                                </td>
+                                <td class="py-2.5 px-3 text-center font-mono font-bold text-zinc-100">${m.host_score} - ${m.guest_score}</td>
+                                <td class="py-2.5 px-3 font-semibold text-emerald-300">${winnerTxt}</td>
+                                <td class="py-2.5 px-3 text-right font-mono text-[11px] text-zinc-400">${escapeHtml(dt)}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            } catch (err) {
+                console.warn('Leaderboard fetch failed:', err);
+                errEl.classList.remove('hidden');
+                errEl.innerHTML = `
+                    <div class="font-bold">⚠ ยังดึงข้อมูลจาก Supabase ไม่สำเร็จ</div>
+                    <div>กรุณาตรวจสอบว่าได้นำโค้ด SQL ในคู่มือไปกด <b>Run</b> ใน <b>Supabase → SQL Editor</b> จนขึ้น <b>Success</b> แล้ว (${escapeHtml(err.message || err)})</div>
+                `;
+            } finally {
+                loadingEl.classList.add('hidden');
+            }
         }
 
         function copyRoomCode() {
@@ -3951,6 +4557,9 @@ socket.on('match:verdict', {
                     cancelConnecting();
                     toggleBriefPopover(false);
                     closeEditNameModal();
+                    closeLeaderboardModal();
+                    closePngPreviewModal();
+                    closeBlueprintModal();
                 } else if (e.key === 'Enter' && !document.getElementById('editNameModal').classList.contains('hidden')) {
                     saveQuickName();
                 }
@@ -3962,7 +4571,8 @@ socket.on('match:verdict', {
                 }
             });
 
-            // Initialize defaults (blank canvas + 7 IT modes + L3-L7 + Blind Scoring)
+            // Initialize defaults (blank canvas + 7 IT modes + L3-L7 + Blind Scoring + Supabase)
+            initSupabaseClient();
             loadRecentAiNames();
             if (playMode === 'solo') {
                 setOpponentName(pickRandomAiName());
