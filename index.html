@@ -19,7 +19,7 @@
                 extend: {
                     fontFamily: {
                         sans: ['"IBM Plex Sans Thai"', 'Inter', 'system-ui', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+                        mono: ['"JetBrains Mono"', '"IBM Plex Sans Thai"', 'ui-monospace', 'SFMono-Regular', 'monospace']
                     },
                     colors: {
                         canvas: '#0A0A0B',
@@ -41,9 +41,16 @@
         /* Base Styling & Scrollbars */
         html, body {
             background-color: #0A0A0B;
-            color: #F4F4F5;
+            color: #FAFAFA;
             font-family: 'IBM Plex Sans Thai', 'Inter', system-ui, sans-serif;
+            line-height: 1.5;
+            text-rendering: optimizeLegibility;
             -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .font-mono {
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.01em;
         }
         * {
             scrollbar-width: thin;
@@ -87,6 +94,7 @@
             cursor: grab;
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
             z-index: 15;
+            line-height: 1.38;
         }
         .arch-node:hover {
             border-color: #52525B;
@@ -189,9 +197,9 @@
                 <div class="leading-tight hidden sm:block">
                     <div class="text-sm font-bold tracking-tight text-zinc-50 flex items-center gap-1.5">
                         ArchDuel
-                        <span id="hudPlayModeBadge" class="px-1.5 py-0.5 rounded bg-surface border border-hairline font-mono text-[10px] text-zinc-300 font-medium">SOLO</span>
+                        <span id="hudPlayModeBadge" class="px-1.5 py-0.5 rounded bg-surface border border-hairline font-mono text-[11px] text-zinc-200 font-medium">SOLO</span>
                     </div>
-                    <div id="hudModeLabel" class="text-[11px] font-mono text-blue-300 truncate max-w-[160px]">4. Application</div>
+                    <div id="hudModeLabel" class="text-xs font-mono text-blue-300 truncate max-w-[160px]">4. Application</div>
                 </div>
             </div>
 
@@ -201,8 +209,8 @@
             <button type="button" onclick="toggleBriefPopover()" class="px-2.5 py-1.5 rounded-lg bg-surface hover:bg-zinc-800 border border-hairline text-left transition flex items-center gap-2 max-w-[210px] lg:max-w-[260px]">
                 <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
                 <div class="min-w-0">
-                    <div id="hudScenarioTitle" class="text-xs font-semibold text-zinc-100 truncate">ระบบจองตั๋วคอนเสิร์ต Flash Sale</div>
-                    <div id="hudScenarioMeta" class="text-[10px] font-mono text-zinc-400 truncate">50,000 RPS · L5 Senior</div>
+                    <div id="hudScenarioTitle" class="text-[13px] font-semibold text-zinc-50 leading-snug truncate">ระบบจองตั๋วคอนเสิร์ต Flash Sale</div>
+                    <div id="hudScenarioMeta" class="text-xs font-mono text-zinc-300 leading-snug truncate">50,000 RPS · L5 Senior</div>
                 </div>
             </button>
         </div>
@@ -216,19 +224,19 @@
                         <span class="w-2.5 h-2.5 rounded-full bg-player shrink-0"></span>
                         <span id="hudPlayerName" class="text-base xl:text-lg font-bold text-zinc-50 group-hover:text-blue-300 truncate transition">Architect_01</span>
                     </button>
-                    <span id="hudPlayerTrack" class="px-1.5 py-0.5 rounded bg-blue-500/15 border border-blue-500/35 font-mono text-[10px] font-semibold text-blue-300 shrink-0">TRACK A</span>
+                    <span id="hudPlayerTrack" class="px-1.5 py-0.5 rounded bg-blue-500/15 border border-blue-500/35 font-mono text-[11px] font-semibold text-blue-200 shrink-0">TRACK A</span>
                 </div>
 
                 <!-- Center Score Readout (Blind until finish) -->
                 <div class="flex items-center gap-2.5 shrink-0">
-                    <span id="hudPlayerScore" class="font-mono text-xl xl:text-2xl font-extrabold text-zinc-300 tabular-nums">--</span>
-                    <span id="hudBlindBadge" class="px-2 py-0.5 rounded bg-surface border border-hairline font-mono text-[10px] text-zinc-300">🔒 ซ่อนคะแนน</span>
-                    <span id="hudEnemyScore" class="font-mono text-xl xl:text-2xl font-extrabold text-zinc-300 tabular-nums">--</span>
+                    <span id="hudPlayerScore" class="font-mono text-xl xl:text-2xl font-extrabold text-zinc-200 tabular-nums">--</span>
+                    <span id="hudBlindBadge" class="px-2 py-0.5 rounded bg-surface border border-hairline font-mono text-xs text-zinc-200">🔒 ซ่อนคะแนน</span>
+                    <span id="hudEnemyScore" class="font-mono text-xl xl:text-2xl font-extrabold text-zinc-200 tabular-nums">--</span>
                 </div>
 
                 <!-- Right Opponent -->
                 <div class="flex items-center gap-2.5 min-w-0 justify-end">
-                    <span id="hudEnemyTrack" class="px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/35 font-mono text-[10px] font-semibold text-rose-300 shrink-0">TRACK B</span>
+                    <span id="hudEnemyTrack" class="px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/35 font-mono text-[11px] font-semibold text-rose-200 shrink-0">TRACK B</span>
                     <div class="text-right flex items-center gap-2 min-w-0">
                         <span id="hudEnemyName" class="text-base xl:text-lg font-bold text-zinc-50 truncate">DevNinja99</span>
                         <span class="w-2.5 h-2.5 rounded-full bg-rival shrink-0"></span>
@@ -256,13 +264,13 @@
             <!-- Language Toggle -->
             <div class="hidden sm:flex items-center rounded-lg bg-surface border border-hairline p-0.5 text-xs font-mono">
                 <button type="button" id="topLangTh" onclick="setLanguage('th')" class="px-2 py-1 rounded bg-zinc-700 text-white font-semibold transition">TH</button>
-                <button type="button" id="topLangEn" onclick="setLanguage('en')" class="px-2 py-1 rounded text-zinc-400 hover:text-zinc-100 transition">EN</button>
+                <button type="button" id="topLangEn" onclick="setLanguage('en')" class="px-2 py-1 rounded text-zinc-300 hover:text-zinc-100 transition">EN</button>
             </div>
 
             <!-- Currency Toggle -->
             <div class="hidden sm:flex items-center rounded-lg bg-surface border border-hairline p-0.5 text-xs font-mono">
                 <button type="button" id="topCurThb" onclick="setCurrency('THB')" class="px-2 py-1 rounded bg-zinc-700 text-white font-semibold transition">฿</button>
-                <button type="button" id="topCurUsd" onclick="setCurrency('USD')" class="px-2 py-1 rounded text-zinc-400 hover:text-zinc-100 transition">$</button>
+                <button type="button" id="topCurUsd" onclick="setCurrency('USD')" class="px-2 py-1 rounded text-zinc-300 hover:text-zinc-100 transition">$</button>
             </div>
 
             <!-- Final Submit / Finish Button -->
@@ -275,19 +283,19 @@
     <!-- Scenario Brief Popover (Toggled from Header) -->
     <div id="briefPopover" class="hidden fixed top-16 left-4 z-40 w-80 sm:w-96 rounded-xl bg-panel border border-hairline shadow-2xl p-4 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-            <span id="popModeTag" class="px-2 py-0.5 rounded bg-blue-500/15 border border-blue-500/35 font-mono text-[11px] font-semibold text-blue-300">4. Application · Medium L5</span>
-            <button type="button" onclick="toggleBriefPopover(false)" class="p-1 rounded hover:bg-surface text-zinc-400 hover:text-zinc-100 text-xs">✕</button>
+            <span id="popModeTag" class="px-2 py-0.5 rounded bg-blue-500/15 border border-blue-500/35 font-mono text-xs font-semibold text-blue-200">4. Application · Medium L5</span>
+            <button type="button" onclick="toggleBriefPopover(false)" class="p-1 rounded hover:bg-surface text-zinc-300 hover:text-white text-sm">✕</button>
         </div>
-        <h3 id="popTitle" class="text-sm font-bold text-zinc-50">ระบบจองตั๋วคอนเสิร์ต Flash Sale</h3>
-        <p id="popDesc" class="text-xs text-zinc-300 leading-relaxed"></p>
+        <h3 id="popTitle" class="text-base font-bold text-zinc-50 leading-snug">ระบบจองตั๋วคอนเสิร์ต Flash Sale</h3>
+        <p id="popDesc" class="text-sm text-zinc-200 leading-relaxed"></p>
         <div class="grid grid-cols-2 gap-2 pt-2 border-t border-hairline font-mono text-xs">
             <div class="p-2 rounded-lg bg-canvas border border-hairline">
-                <div class="text-[10px] text-zinc-400" data-i18n="targetLoadLbl">เป้าหมายโหลด</div>
-                <div id="popLoad" class="text-blue-300 font-semibold mt-0.5">50,000 RPS</div>
+                <div class="text-xs text-zinc-300" data-i18n="targetLoadLbl">เป้าหมายโหลด</div>
+                <div id="popLoad" class="text-sm text-blue-300 font-semibold mt-0.5">50,000 RPS</div>
             </div>
             <div class="p-2 rounded-lg bg-canvas border border-hairline">
-                <div class="text-[10px] text-zinc-400" data-i18n="targetSlaLbl">เกณฑ์ SLA / งบ</div>
-                <div id="popSla" class="text-emerald-300 font-semibold mt-0.5">&lt;50ms · ฿8,750</div>
+                <div class="text-xs text-zinc-300" data-i18n="targetSlaLbl">เกณฑ์ SLA / งบ</div>
+                <div id="popSla" class="text-sm text-emerald-300 font-semibold mt-0.5">&lt;50ms · ฿8,750</div>
             </div>
         </div>
     </div>
@@ -302,12 +310,12 @@
             <div class="px-3.5 py-3 border-b border-hairline flex items-center justify-between gap-2 shrink-0">
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
-                        <span data-i18n="toolboxHeader" class="text-xs font-bold uppercase tracking-wider text-zinc-100">คลังอุปกรณ์</span>
-                        <span id="toolboxCountBadge" class="px-1.5 py-0.5 rounded bg-surface border border-hairline font-mono text-[10px] text-zinc-300">11</span>
+                        <span data-i18n="toolboxHeader" class="text-sm font-bold uppercase tracking-wider text-zinc-50">คลังอุปกรณ์</span>
+                        <span id="toolboxCountBadge" class="px-1.5 py-0.5 rounded bg-surface border border-hairline font-mono text-xs text-zinc-200">11</span>
                     </div>
-                    <div id="toolboxModeSubtitle" class="text-[11px] font-mono text-blue-300 truncate mt-0.5">4. Application</div>
+                    <div id="toolboxModeSubtitle" class="text-xs font-mono text-blue-300 leading-snug truncate mt-0.5">4. Application</div>
                 </div>
-                <button type="button" id="btnSwitchModeSidebar" onclick="openStrategyModal()" data-i18n="switchModeBtn" class="px-2.5 py-1 rounded-lg bg-surface hover:bg-zinc-800 border border-hairline text-xs font-medium text-zinc-200 transition shrink-0">
+                <button type="button" id="btnSwitchModeSidebar" onclick="openStrategyModal()" data-i18n="switchModeBtn" class="px-2.5 py-1 rounded-lg bg-surface hover:bg-zinc-800 border border-hairline text-xs font-medium text-zinc-100 transition shrink-0">
                     เปลี่ยนโหมด
                 </button>
             </div>
@@ -316,18 +324,18 @@
             <div id="toolboxList" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
 
             <!-- Quick Interaction Legend -->
-            <div class="p-3 border-t border-hairline bg-canvas/60 text-[11px] space-y-1 shrink-0">
-                <div class="flex items-center justify-between text-zinc-300">
-                    <span data-i18n="legendAddNodeLabel" class="text-zinc-400">วางอุปกรณ์</span>
-                    <span data-i18n="legendAddNodeVal" class="font-mono text-zinc-200">คลิก / ลากลงกระดาน</span>
+            <div class="p-3 border-t border-hairline bg-canvas/60 text-xs space-y-1.5 shrink-0">
+                <div class="flex items-center justify-between text-zinc-200">
+                    <span data-i18n="legendAddNodeLabel" class="text-zinc-300">วางอุปกรณ์</span>
+                    <span data-i18n="legendAddNodeVal" class="font-mono text-zinc-100">คลิก / ลากลงกระดาน</span>
                 </div>
-                <div class="flex items-center justify-between text-zinc-300">
-                    <span data-i18n="legendWireLabel" class="text-zinc-400">เชื่อมสาย</span>
-                    <span data-i18n="legendWireVal" class="font-mono text-zinc-200">คลิกจุดข้างกล่อง</span>
+                <div class="flex items-center justify-between text-zinc-200">
+                    <span data-i18n="legendWireLabel" class="text-zinc-300">เชื่อมสาย</span>
+                    <span data-i18n="legendWireVal" class="font-mono text-zinc-100">คลิกจุดข้างกล่อง</span>
                 </div>
-                <div class="flex items-center justify-between text-zinc-300">
-                    <span data-i18n="legendDeleteEdgeLabel" class="text-zinc-400">ลบสายเชื่อม</span>
-                    <span data-i18n="legendDeleteEdgeVal" class="font-mono text-zinc-200">คลิกที่เส้น</span>
+                <div class="flex items-center justify-between text-zinc-200">
+                    <span data-i18n="legendDeleteEdgeLabel" class="text-zinc-300">ลบสายเชื่อม</span>
+                    <span data-i18n="legendDeleteEdgeVal" class="font-mono text-zinc-100">คลิกที่เส้น</span>
                 </div>
             </div>
         </aside>
@@ -335,31 +343,31 @@
         <!-- CENTER WORKSPACE: Interactive Architecture Canvas -->
         <main class="flex-1 flex flex-col min-w-0 min-h-0 relative bg-canvas">
             <!-- Top Canvas Status Strip -->
-            <div class="shrink-0 px-4 py-2 bg-panel/80 border-b border-hairline flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="shrink-0 px-4 py-2 bg-panel/80 border-b border-hairline flex flex-wrap items-center justify-between gap-2 text-[13px]">
                 <div class="flex items-center gap-2 min-w-0">
                     <span class="w-2 h-2 rounded-full bg-blue-400 shrink-0"></span>
-                    <span id="canvasStatusText" class="text-zinc-200 truncate">สาย TRACK A</span>
+                    <span id="canvasStatusText" class="text-zinc-100 leading-snug truncate">สาย TRACK A</span>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                    <span id="onlineRivalStatusPill" class="hidden px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 font-mono text-[11px] text-rose-300"></span>
-                    <span id="connectHintBadge" class="hidden px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-500/45 font-mono text-[11px] text-blue-200 animate-pulse">เลือกจุดปลายทางเพื่อเชื่อมสาย (ESC ยกเลิก)</span>
+                    <span id="onlineRivalStatusPill" class="hidden px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 font-mono text-xs text-rose-200"></span>
+                    <span id="connectHintBadge" class="hidden px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-500/45 font-mono text-xs text-blue-100 animate-pulse">เลือกจุดปลายทางเพื่อเชื่อมสาย (ESC ยกเลิก)</span>
                 </div>
             </div>
 
             <!-- Read-Only Banner (Visible after Final Submit / Timeout) -->
-            <div id="readonlyBanner" class="hidden shrink-0 px-4 py-2.5 bg-amber-500/15 border-b border-amber-500/35 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div class="flex items-center gap-2 text-amber-200 font-medium">
+            <div id="readonlyBanner" class="hidden shrink-0 px-4 py-2.5 bg-amber-500/15 border-b border-amber-500/35 flex flex-wrap items-center justify-between gap-2 text-[13px]">
+                <div class="flex items-center gap-2 text-amber-100 font-medium">
                     <span>🔒</span>
                     <span id="readonlyBannerText">ส่งงานและตัดสินผลเรียบร้อยแล้ว — กระดานถูกล็อกถาวร (โหมดดูย้อนหลังเท่านั้น)</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="openShowdownModal()" data-i18n="viewVerdictBtn" class="px-3 py-1 rounded-lg bg-surface hover:bg-zinc-800 border border-hairline text-zinc-100 font-semibold transition">ดูหน้าตัดสินผล</button>
+                    <button type="button" onclick="openShowdownModal()" data-i18n="viewVerdictBtn" class="px-3 py-1 rounded-lg bg-surface hover:bg-zinc-800 border border-hairline text-zinc-50 font-semibold transition">ดูหน้าตัดสินผล</button>
                     <button type="button" onclick="startNewMatch()" data-i18n="newMatchBtn" class="px-3 py-1 rounded-lg bg-player hover:bg-blue-500 text-white font-semibold transition">เริ่มแมตช์ใหม่ ↻</button>
                 </div>
             </div>
 
             <!-- Online Waiting For Rival Banner -->
-            <div id="onlineWaitingOpponentBanner" class="hidden shrink-0 px-4 py-2.5 bg-emerald-500/15 border-b border-emerald-500/35 flex items-center gap-2 text-xs text-emerald-200 font-medium">
+            <div id="onlineWaitingOpponentBanner" class="hidden shrink-0 px-4 py-2.5 bg-emerald-500/15 border-b border-emerald-500/35 flex items-center gap-2 text-[13px] text-emerald-100 font-medium">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
                 <span id="waitingOpponentText">ส่งงานแล้ว! กระดานถูกล็อก — กำลังรอคู่แข่งส่งงานหรือหมดเวลาเพื่อเปิดผลคะแนนพร้อมกัน...</span>
             </div>
@@ -380,14 +388,14 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                             </svg>
                         </div>
-                        <h2 id="emptyCanvasTitle" class="text-sm sm:text-base font-bold text-zinc-100">กระดานว่างพร้อมออกแบบ</h2>
-                        <p id="emptyCanvasDesc" class="text-xs text-zinc-300 leading-relaxed">คลิกหรือลากเครื่องมือและอุปกรณ์เฉพาะโหมดจากแถบซ้ายมือมาวางบนกระดาน จากนั้นคลิกจุดกลมข้างกล่องเพื่อเชื่อมสาย</p>
+                        <h2 id="emptyCanvasTitle" class="text-base sm:text-lg font-bold text-zinc-50">กระดานว่างพร้อมออกแบบ</h2>
+                        <p id="emptyCanvasDesc" class="text-sm text-zinc-200 leading-relaxed">คลิกหรือลากเครื่องมือและอุปกรณ์เฉพาะโหมดจากแถบซ้ายมือมาวางบนกระดาน จากนั้นคลิกจุดกลมข้างกล่องเพื่อเชื่อมสาย</p>
                     </div>
                 </div>
             </div>
 
             <!-- Floating Toast Notification -->
-            <div id="canvasToast" class="hidden absolute bottom-16 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-xl bg-panel border border-hairline shadow-2xl flex items-center gap-2 text-xs text-zinc-100">
+            <div id="canvasToast" class="hidden absolute bottom-16 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-xl bg-panel border border-hairline shadow-2xl flex items-center gap-2 text-[13px] text-zinc-50">
                 <span id="toastDot" class="w-2 h-2 rounded-full bg-blue-400 shrink-0"></span>
                 <span id="toastMessage" class="font-medium"></span>
             </div>
@@ -395,11 +403,11 @@
             <!-- Bottom Canvas Toolbar -->
             <div class="shrink-0 px-4 py-2.5 bg-panel border-t border-hairline flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="clearCanvas(true)" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-zinc-800 border border-hairline text-xs font-medium text-zinc-200 transition" data-i18n="clearCanvasBtn">ล้างกระดาน</button>
-                    <button type="button" id="restorePresetBtn" onclick="loadWinningPreset(true)" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-zinc-800 border border-hairline text-xs font-medium text-zinc-200 transition" data-i18n="loadSampleBtn">ตัวอย่าง</button>
+                    <button type="button" onclick="clearCanvas(true)" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-zinc-800 border border-hairline text-[13px] font-medium text-zinc-100 transition" data-i18n="clearCanvasBtn">ล้างกระดาน</button>
+                    <button type="button" id="restorePresetBtn" onclick="loadWinningPreset(true)" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-zinc-800 border border-hairline text-[13px] font-medium text-zinc-100 transition" data-i18n="loadSampleBtn">ตัวอย่าง</button>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="runTrafficSimulation()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                    <button type="button" onclick="runTrafficSimulation()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white text-[13px] font-semibold transition flex items-center gap-1.5 shadow-sm">
                         <span>⚡</span>
                         <span data-i18n="runTestBtn">ทดสอบโหลด</span>
                     </button>
@@ -411,28 +419,28 @@
         <aside class="w-72 xl:w-80 shrink-0 bg-panel border-l border-hairline hidden md:flex flex-col min-h-0 overflow-hidden">
             <!-- Telemetry Header -->
             <div class="px-4 py-3 border-b border-hairline flex items-center justify-between gap-2 shrink-0">
-                <span data-i18n="telemetryHeader" class="text-xs font-bold uppercase tracking-wider text-zinc-100">สถานะสถาปัตยกรรม</span>
-                <span id="estLatencyBadge" class="font-mono text-xs text-zinc-400">p99: --</span>
+                <span data-i18n="telemetryHeader" class="text-[13px] font-bold uppercase tracking-wider text-zinc-50">สถานะสถาปัตยกรรม</span>
+                <span id="estLatencyBadge" class="font-mono text-[13px] text-zinc-300">p99: --</span>
             </div>
 
             <!-- Score & Budget Summary -->
             <div class="p-4 border-b border-hairline space-y-3 shrink-0">
                 <div class="p-3 rounded-xl bg-canvas border border-hairline flex items-center justify-between gap-2">
                     <div>
-                        <div data-i18n="yourScoreLabel" class="text-xs font-semibold text-zinc-300">คะแนนประเมินรวม</div>
-                        <div id="sidebarScoreStatus" class="text-[11px] font-mono text-zinc-400 mt-0.5">🔒 ซ่อนคะแนนจนกว่าจะส่งงาน</div>
+                        <div data-i18n="yourScoreLabel" class="text-[13px] font-semibold text-zinc-200">คะแนนประเมินรวม</div>
+                        <div id="sidebarScoreStatus" class="text-xs font-mono text-zinc-300 mt-0.5">🔒 ซ่อนคะแนนจนกว่าจะส่งงาน</div>
                     </div>
                     <div class="text-right">
-                        <span id="sidebarScoreValue" class="font-mono text-3xl font-extrabold text-zinc-400 tabular-nums">--</span>
-                        <span class="font-mono text-xs text-zinc-500">/100</span>
+                        <span id="sidebarScoreValue" class="font-mono text-3xl font-extrabold text-zinc-200 tabular-nums">--</span>
+                        <span class="font-mono text-xs text-zinc-300">/100</span>
                     </div>
                 </div>
 
                 <!-- Monthly Budget Meter -->
                 <div class="space-y-1.5">
-                    <div class="flex items-center justify-between text-xs">
-                        <span data-i18n="budgetLabel" class="text-zinc-300">งบประมาณระบบ/เดือน</span>
-                        <span id="budgetReadout" class="font-mono font-semibold text-zinc-100">฿0 / ฿8,750</span>
+                    <div class="flex items-center justify-between text-[13px]">
+                        <span data-i18n="budgetLabel" class="text-zinc-200">งบประมาณระบบ/เดือน</span>
+                        <span id="budgetReadout" class="font-mono font-semibold text-zinc-50">฿0 / ฿8,750</span>
                     </div>
                     <div class="h-2 rounded-full bg-surface overflow-hidden border border-hairline/70">
                         <div id="budgetBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
@@ -440,32 +448,32 @@
                 </div>
 
                 <!-- 4-Category Score Bars (Masked until finish) -->
-                <div class="space-y-2 pt-1 text-[11px]">
+                <div class="space-y-2 pt-1 text-xs">
                     <div class="space-y-1">
                         <div class="flex justify-between">
-                            <span data-i18n="catScale" class="text-zinc-300">รองรับโหลด (Scale)</span>
-                            <span id="bdScaleVal" class="font-mono text-zinc-400">-- / 35</span>
+                            <span data-i18n="catScale" class="text-zinc-200">รองรับโหลด (Scale)</span>
+                            <span id="bdScaleVal" class="font-mono text-zinc-300">-- / 35</span>
                         </div>
                         <div class="h-1.5 rounded-full bg-surface overflow-hidden"><div id="bdScaleBar" class="h-full bg-blue-500 transition-all duration-300" style="width: 0%"></div></div>
                     </div>
                     <div class="space-y-1">
                         <div class="flex justify-between">
-                            <span data-i18n="catLatency" class="text-zinc-300">ความหน่วง (p99 Latency)</span>
-                            <span id="bdLatencyVal" class="font-mono text-zinc-400">-- / 25</span>
+                            <span data-i18n="catLatency" class="text-zinc-200">ความหน่วง (p99 Latency)</span>
+                            <span id="bdLatencyVal" class="font-mono text-zinc-300">-- / 25</span>
                         </div>
                         <div class="h-1.5 rounded-full bg-surface overflow-hidden"><div id="bdLatencyBar" class="h-full bg-cyan-400 transition-all duration-300" style="width: 0%"></div></div>
                     </div>
                     <div class="space-y-1">
                         <div class="flex justify-between">
-                            <span data-i18n="catAvail" class="text-zinc-300">เสถียรภาพ (HA / No SPOF)</span>
-                            <span id="bdAvailVal" class="font-mono text-zinc-400">-- / 20</span>
+                            <span data-i18n="catAvail" class="text-zinc-200">เสถียรภาพ (HA / No SPOF)</span>
+                            <span id="bdAvailVal" class="font-mono text-zinc-300">-- / 20</span>
                         </div>
                         <div class="h-1.5 rounded-full bg-surface overflow-hidden"><div id="bdAvailBar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div></div>
                     </div>
                     <div class="space-y-1">
                         <div class="flex justify-between">
-                            <span data-i18n="catCost" class="text-zinc-300">ความคุ้มค่า &amp; กติกา Track</span>
-                            <span id="bdCostVal" class="font-mono text-zinc-400">-- / 20</span>
+                            <span data-i18n="catCost" class="text-zinc-200">ความคุ้มค่า &amp; กติกา Track</span>
+                            <span id="bdCostVal" class="font-mono text-zinc-300">-- / 20</span>
                         </div>
                         <div class="h-1.5 rounded-full bg-surface overflow-hidden"><div id="bdCostBar" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div></div>
                     </div>
@@ -475,16 +483,16 @@
             <!-- Live Requirements Checklist -->
             <div class="p-4 border-b border-hairline space-y-2 shrink-0">
                 <div class="flex items-center justify-between">
-                    <span data-i18n="checklistHeader" class="text-xs font-semibold text-zinc-200">เช็กลิสต์เงื่อนไข</span>
-                    <span id="checklistTrackLabel" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-300">TRACK A</span>
+                    <span data-i18n="checklistHeader" class="text-[13px] font-semibold text-zinc-100">เช็กลิสต์เงื่อนไข</span>
+                    <span id="checklistTrackLabel" class="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-200">TRACK A</span>
                 </div>
-                <ul id="checklistItems" class="space-y-1.5 text-xs"></ul>
+                <ul id="checklistItems" class="space-y-1.5 text-[13px] leading-snug"></ul>
             </div>
 
             <!-- Live Match Event Feed -->
             <div class="flex-1 flex flex-col min-h-0 p-4">
-                <div class="text-xs font-semibold text-zinc-200 mb-2 shrink-0" data-i18n="feedHeader">บันทึกเหตุการณ์สด</div>
-                <div id="liveFeedList" class="flex-1 overflow-y-auto space-y-1.5 text-xs pr-1"></div>
+                <div class="text-[13px] font-semibold text-zinc-100 mb-2 shrink-0" data-i18n="feedHeader">บันทึกเหตุการณ์สด</div>
+                <div id="liveFeedList" class="flex-1 overflow-y-auto space-y-1.5 text-[13px] pr-1"></div>
             </div>
         </aside>
     </div>
@@ -503,20 +511,19 @@
                         </svg>
                     </div>
                     <div>
-                        <h1 class="text-base sm:text-lg font-bold text-zinc-50 tracking-tight" data-i18n="lobbyTitle">ArchDuel — ห้องเตรียมการแข่งขันออกแบบสถาปัตยกรรม 1v1</h1>
-                        <p class="text-xs text-zinc-300" data-i18n="lobbySubtitle">โจทย์เดียวกัน แต่บังคับเลือกใช้วิธีคนละสาย · ซ่อนคะแนนจนกว่าจะส่งงานหรือหมดเวลา</p>
+                        <h1 class="text-lg sm:text-xl font-bold text-zinc-50 tracking-tight" data-i18n="lobbyTitle">ArchDuel</h1>
+                        <p class="text-[13px] sm:text-sm text-zinc-200 leading-snug" data-i18n="lobbySubtitle">โจทย์เดียวกัน แต่บังคับเลือกใช้วิธีคนละสาย · ซ่อนคะแนนจนกว่าจะส่งงานหรือหมดเวลา</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="openLeaderboardModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 font-mono text-xs font-semibold text-amber-200 transition">🏆 <span data-i18n="leaderboardBtn">อันดับ</span></button>
-                    <button type="button" onclick="openBlueprintModal()" class="px-2.5 py-1.5 rounded-lg bg-surface hover:bg-zinc-800 border border-hairline font-mono text-xs text-zinc-200 transition">📐 Backend Blueprint</button>
                     <div class="flex items-center rounded-lg bg-surface border border-hairline p-0.5 text-xs font-mono">
                         <button type="button" id="lobbyLangTh" onclick="setLanguage('th')" class="px-2 py-1 rounded bg-zinc-700 text-white font-semibold">TH</button>
-                        <button type="button" id="lobbyLangEn" onclick="setLanguage('en')" class="px-2 py-1 rounded text-zinc-400 hover:text-zinc-100">EN</button>
+                        <button type="button" id="lobbyLangEn" onclick="setLanguage('en')" class="px-2 py-1 rounded text-zinc-300 hover:text-white">EN</button>
                     </div>
                     <div class="flex items-center rounded-lg bg-surface border border-hairline p-0.5 text-xs font-mono">
                         <button type="button" id="lobbyCurThb" onclick="setCurrency('THB')" class="px-2 py-1 rounded bg-zinc-700 text-white font-semibold">฿ THB</button>
-                        <button type="button" id="lobbyCurUsd" onclick="setCurrency('USD')" class="px-2 py-1 rounded text-zinc-400 hover:text-zinc-100">$ USD</button>
+                        <button type="button" id="lobbyCurUsd" onclick="setCurrency('USD')" class="px-2 py-1 rounded text-zinc-300 hover:text-white">$ USD</button>
                     </div>
                 </div>
             </div>
@@ -532,9 +539,9 @@
                                 <span class="text-base">🤖</span>
                                 <span data-i18n="playModeSoloTitle" class="text-sm font-bold text-zinc-50">ฝึกซ้อมเดี่ยว (Solo vs AI Bot)</span>
                             </div>
-                            <p data-i18n="playModeSoloDesc" class="text-xs text-zinc-300 mt-1">เริ่มจากกระดานว่าง เลือกอุปกรณ์เฉพาะโหมดมาออกแบบแข่งกับคู่แข่งจำลอง</p>
+                            <p data-i18n="playModeSoloDesc" class="text-[13px] text-zinc-200 leading-relaxed mt-1">เริ่มจากกระดานว่าง เลือกอุปกรณ์เฉพาะโหมดมาออกแบบแข่งกับคู่แข่งจำลอง</p>
                         </div>
-                        <span id="playModeSoloTag" class="px-2 py-0.5 rounded bg-blue-500/15 border border-blue-500/40 font-mono text-[11px] font-semibold text-blue-300 shrink-0">ACTIVE</span>
+                        <span id="playModeSoloTag" class="px-2 py-0.5 rounded bg-blue-500/15 border border-blue-500/40 font-mono text-xs font-semibold text-blue-200 shrink-0">ACTIVE</span>
                     </button>
 
                     <button type="button" id="playModeOnlineBtn" onclick="setPlayMode('online')" class="text-left p-3.5 rounded-xl bg-canvas border border-hairline hover:border-emerald-500/60 transition flex items-center justify-between gap-3">
@@ -543,9 +550,9 @@
                                 <span class="text-base">🌐</span>
                                 <span data-i18n="playModeOnlineTitle" class="text-sm font-bold text-zinc-50">แข่งออนไลน์ 2 คนจริง (Room Code)</span>
                             </div>
-                            <p data-i18n="playModeOnlineDesc" class="text-xs text-zinc-300 mt-1">สร้างห้องส่งรหัส 6 หลักให้เพื่อน ซิงก์เวลา โจทย์ และเปิดกระดานจริงเทียบกัน</p>
+                            <p data-i18n="playModeOnlineDesc" class="text-[13px] text-zinc-200 leading-relaxed mt-1">สร้างห้องส่งรหัส 6 หลักให้เพื่อน ซิงก์เวลา โจทย์ และเปิดกระดานจริงเทียบกัน</p>
                         </div>
-                        <span id="playModeOnlineTag" class="px-2 py-0.5 rounded bg-surface border border-hairline font-mono text-[11px] font-semibold text-zinc-400 shrink-0">REALTIME</span>
+                        <span id="playModeOnlineTag" class="px-2 py-0.5 rounded bg-surface border border-hairline font-mono text-xs font-semibold text-zinc-300 shrink-0">REALTIME</span>
                     </button>
                 </div>
 
@@ -556,17 +563,17 @@
                             <span id="onlineSignalDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
                             <span class="text-sm font-bold text-zinc-50" data-i18n="onlinePanelTitle">เชื่อมต่อห้องแข่งขันออนไลน์ (Supabase Realtime · ทะลุทุกไฟร์วอลล์)</span>
                         </div>
-                        <span id="onlineStatusBadge" class="font-mono text-xs px-2 py-0.5 rounded bg-surface border border-hairline text-zinc-300">พร้อมสร้างหรือเข้าห้อง</span>
+                        <span id="onlineStatusBadge" class="font-mono text-xs px-2 py-0.5 rounded bg-surface border border-hairline text-zinc-200">พร้อมสร้างหรือเข้าห้อง</span>
                     </div>
 
                     <!-- Room Actions when not in a room -->
                     <div id="onlineRoomSetupControls" class="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-3 items-center">
-                        <button type="button" onclick="createOnlineRoom()" class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+                        <button type="button" onclick="createOnlineRoom()" class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[13px] sm:text-sm font-semibold transition flex items-center justify-center gap-2">
                             <span>+ สร้างห้องรับ Room Code</span>
                         </button>
                         <div class="flex items-center gap-2">
-                            <input type="text" id="joinRoomCodeInput" maxlength="6" placeholder="กรอก Room Code 6 หลัก (เช่น K7M2P9)" class="flex-1 px-3 py-2.5 rounded-lg bg-panel border border-hairline text-sm font-mono uppercase tracking-widest text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-emerald-500" />
-                            <button type="button" onclick="joinOnlineRoom()" class="px-4 py-2.5 rounded-lg bg-surface hover:bg-zinc-800 border border-hairline text-zinc-100 text-xs sm:text-sm font-semibold transition shrink-0">เข้าร่วม →</button>
+                            <input type="text" id="joinRoomCodeInput" maxlength="6" placeholder="กรอก Room Code 6 หลัก (เช่น K7M2P9)" class="flex-1 px-3 py-2.5 rounded-lg bg-panel border border-hairline text-sm font-mono uppercase tracking-widest text-zinc-50 placeholder-zinc-400 focus:outline-none focus:border-emerald-500" />
+                            <button type="button" onclick="joinOnlineRoom()" class="px-4 py-2.5 rounded-lg bg-surface hover:bg-zinc-800 border border-hairline text-zinc-50 text-[13px] sm:text-sm font-semibold transition shrink-0">เข้าร่วม →</button>
                         </div>
                     </div>
 
@@ -574,31 +581,31 @@
                     <div id="onlineActiveRoomBox" class="hidden p-3.5 rounded-lg bg-panel border border-hairline flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center gap-3">
                             <div>
-                                <div class="text-[11px] font-mono text-zinc-400">ROOM CODE</div>
+                                <div class="text-xs font-mono text-zinc-300">ROOM CODE</div>
                                 <div class="flex items-center gap-2 mt-0.5">
                                     <span id="activeRoomCodeDisplay" class="font-mono text-2xl font-extrabold tracking-widest text-emerald-400">------</span>
-                                    <button type="button" onclick="copyRoomCode()" class="px-2 py-1 rounded bg-surface hover:bg-zinc-800 border border-hairline text-xs font-mono text-zinc-200 transition">คัดลอก</button>
+                                    <button type="button" onclick="copyRoomCode()" class="px-2 py-1 rounded bg-surface hover:bg-zinc-800 border border-hairline text-xs font-mono text-zinc-100 transition">คัดลอก</button>
                                 </div>
                             </div>
                             <div class="h-8 w-px bg-hairline"></div>
-                            <div class="text-xs space-y-0.5">
-                                <div id="onlineRoleSummary" class="font-semibold text-zinc-100">Host · กำลังรอผู้ท้าชิง...</div>
-                                <div id="onlinePeerSummary" class="text-zinc-400 font-mono">แชร์รหัส 6 หลักนี้ให้เพื่อนเปิดเว็บเดียวกันแล้วกดเข้าร่วม</div>
+                            <div class="text-[13px] space-y-0.5">
+                                <div id="onlineRoleSummary" class="font-semibold text-zinc-50">Host · กำลังรอผู้ท้าชิง...</div>
+                                <div id="onlinePeerSummary" class="text-zinc-300 text-xs font-mono">แชร์รหัส 6 หลักนี้ให้เพื่อนเปิดเว็บเดียวกันแล้วกดเข้าร่วม</div>
                             </div>
                         </div>
-                        <button type="button" onclick="leaveOnlineRoom()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs font-semibold text-rose-300 transition">ออกจากห้อง</button>
+                        <button type="button" onclick="leaveOnlineRoom()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs font-semibold text-rose-200 transition">ออกจากห้อง</button>
                     </div>
                 </div>
 
                 <!-- Step 1: Callsigns (Player & Opponent Name Inputs) -->
                 <div id="callsignSection" class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-end gap-3 p-4 rounded-xl bg-canvas border border-hairline">
                     <div>
-                        <label for="playerNameInput" class="block text-xs font-semibold text-blue-300 mb-1.5" data-i18n="yourCallsignLbl">ชื่อของคุณ (ฝั่งสีน้ำเงิน)</label>
+                        <label for="playerNameInput" class="block text-[13px] font-semibold text-blue-300 mb-1.5" data-i18n="yourCallsignLbl">ชื่อของคุณ (ฝั่งสีน้ำเงิน)</label>
                         <input type="text" id="playerNameInput" value="Architect_01" maxlength="20" oninput="setPlayerName(this.value)" class="w-full px-3.5 py-2.5 rounded-lg bg-panel border border-hairline text-base font-bold text-zinc-50 focus:outline-none focus:border-blue-500" />
                     </div>
-                    <div id="callsignVsDivider" class="hidden sm:flex items-center justify-center pb-2.5 px-2 font-mono text-xs font-bold text-zinc-500">VS</div>
+                    <div id="callsignVsDivider" class="hidden sm:flex items-center justify-center pb-2.5 px-2 font-mono text-xs font-bold text-zinc-300">VS</div>
                     <div id="opponentNameCol">
-                        <label for="opponentNameInput" class="block text-xs font-semibold text-rose-300 mb-1.5" data-i18n="oppCallsignLbl">ชื่อคู่แข่ง (ฝั่งสีแดง)</label>
+                        <label for="opponentNameInput" class="block text-[13px] font-semibold text-rose-300 mb-1.5" data-i18n="oppCallsignLbl">ชื่อคู่แข่ง (ฝั่งสีแดง)</label>
                         <input type="text" id="opponentNameInput" value="DevNinja99" maxlength="20" readonly tabindex="-1" class="w-full px-3.5 py-2.5 rounded-lg bg-panel border border-hairline text-base font-bold text-zinc-50 focus:outline-none cursor-default select-none" />
                     </div>
                 </div>
@@ -606,8 +613,8 @@
                 <!-- Step 2: Select IT Mode (7 IT Domains + 8. Random) -->
                 <div class="space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-zinc-300" data-i18n="selectModeLbl">1. เลือกโหมดสายงาน IT (อุปกรณ์เฉพาะแต่ละโหมด)</span>
-                        <span id="randomResultBadge" class="hidden px-2.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-500/40 font-mono text-xs text-violet-200"></span>
+                        <span class="text-[13px] font-semibold uppercase tracking-wider text-zinc-100" data-i18n="selectModeLbl">1. เลือกโหมดสายงาน IT (อุปกรณ์เฉพาะแต่ละโหมด)</span>
+                        <span id="randomResultBadge" class="hidden px-2.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-500/40 font-mono text-xs text-violet-100"></span>
                     </div>
                     <div id="modeSelectorGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
                 </div>
@@ -615,7 +622,7 @@
                 <!-- Step 3: Difficulty Level (International L3-L7) -->
                 <div class="space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-zinc-300" data-i18n="selectDiffLbl">2. เลือกระดับความยากมาตรฐานสากล (กำหนดเวลาแข่งขัน)</span>
+                        <span class="text-[13px] font-semibold uppercase tracking-wider text-zinc-100" data-i18n="selectDiffLbl">2. เลือกระดับความยากมาตรฐานสากล (กำหนดเวลาแข่งขัน)</span>
                     </div>
                     <div id="difficultySelectorGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
                 </div>
@@ -623,26 +630,26 @@
                 <!-- Step 4: Synced Match Scenario (Auto-Synced with Mode & Difficulty) -->
                 <div class="space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-zinc-300" data-i18n="selectScenarioLbl">3. โจทย์การแข่งขัน (สัมพันธ์กับโหมดและระดับความยากอัตโนมัติ)</span>
-                        <span id="scenarioSyncNote" class="px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 font-mono text-[11px] text-blue-300">🔗 ซิงก์กับระดับ L5 · 10:00</span>
+                        <span class="text-[13px] font-semibold uppercase tracking-wider text-zinc-100" data-i18n="selectScenarioLbl">3. โจทย์การแข่งขัน (สัมพันธ์กับโหมดและระดับความยากอัตโนมัติ)</span>
+                        <span id="scenarioSyncNote" class="px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/30 font-mono text-xs text-blue-200">🔗 ซิงก์กับระดับ L5 · 10:00</span>
                     </div>
                     <div class="p-4 rounded-xl bg-canvas border border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div class="space-y-1.5 flex-1 min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span id="lobbyScenarioBadge" class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 font-mono text-[11px] font-semibold text-amber-300">L5 · MEDIUM</span>
-                                <button type="button" id="cycleScenarioBtn" onclick="cycleScenario()" class="text-xs font-mono px-2.5 py-0.5 rounded bg-surface hover:bg-zinc-800 border border-hairline text-zinc-200 transition">↻ เปลี่ยนระดับ/โจทย์</button>
+                                <span id="lobbyScenarioBadge" class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 font-mono text-xs font-semibold text-amber-200">L5 · MEDIUM</span>
+                                <button type="button" id="cycleScenarioBtn" onclick="cycleScenario()" class="text-xs font-mono px-2.5 py-0.5 rounded bg-surface hover:bg-zinc-800 border border-hairline text-zinc-100 transition">↻ เปลี่ยนระดับ/โจทย์</button>
                             </div>
-                            <h3 id="lobbyScenarioTitle" class="text-sm sm:text-base font-bold text-zinc-50">ระบบจองตั๋วคอนเสิร์ต Flash Sale</h3>
-                            <p id="lobbyScenarioDesc" class="text-xs sm:text-sm text-zinc-300 leading-relaxed"></p>
+                            <h3 id="lobbyScenarioTitle" class="text-base font-bold text-zinc-50 leading-snug">ระบบจองตั๋วคอนเสิร์ต Flash Sale</h3>
+                            <p id="lobbyScenarioDesc" class="text-[13px] sm:text-sm text-zinc-200 leading-relaxed"></p>
                         </div>
                         <div class="sm:w-56 shrink-0 pt-3 sm:pt-0 sm:pl-4 border-t sm:border-t-0 sm:border-l border-hairline flex sm:flex-col justify-between gap-2 font-mono text-xs">
                             <div class="p-2.5 rounded-lg bg-panel border border-hairline flex-1">
-                                <div class="text-[10px] text-zinc-400" data-i18n="targetLoadLbl">เป้าหมายโหลด</div>
-                                <div id="lobbyScenarioLoad" class="text-blue-300 font-semibold mt-0.5">50,000 RPS</div>
+                                <div class="text-xs text-zinc-300" data-i18n="targetLoadLbl">เป้าหมายโหลด</div>
+                                <div id="lobbyScenarioLoad" class="text-sm text-blue-300 font-semibold mt-0.5">50,000 RPS</div>
                             </div>
                             <div class="p-2.5 rounded-lg bg-panel border border-hairline flex-1">
-                                <div class="text-[10px] text-zinc-400" data-i18n="targetSlaLbl">เกณฑ์ SLA / งบ</div>
-                                <div id="lobbyScenarioSla" class="text-emerald-300 font-semibold mt-0.5">SLA &lt;50ms · งบ ฿8,750</div>
+                                <div class="text-xs text-zinc-300" data-i18n="targetSlaLbl">เกณฑ์ SLA / งบ</div>
+                                <div id="lobbyScenarioSla" class="text-sm text-emerald-300 font-semibold mt-0.5">SLA &lt;50ms · งบ ฿8,750</div>
                             </div>
                         </div>
                     </div>
@@ -651,34 +658,34 @@
                 <!-- Step 5: Architecture Fork (Mutually Exclusive Track A vs Track B) -->
                 <div class="space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-zinc-300" data-i18n="selectTrackLbl">4. เลือกสายสถาปัตยกรรม (โจทย์เดียวกัน ห้ามใช้สายซ้ำกับคู่แข่ง)</span>
+                        <span class="text-[13px] font-semibold uppercase tracking-wider text-zinc-100" data-i18n="selectTrackLbl">4. เลือกสายสถาปัตยกรรม (โจทย์เดียวกัน ห้ามใช้สายซ้ำกับคู่แข่ง)</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <!-- Track A -->
                         <button type="button" id="cardTrackA" onclick="selectStrategy('event-driven')" class="text-left p-4 rounded-xl bg-canvas border-2 border-blue-500 transition space-y-2">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="px-2 py-0.5 rounded bg-blue-500/15 border border-blue-500/35 font-mono text-[11px] font-bold text-blue-300">TRACK A</span>
-                                <span id="trackATag" class="text-[11px] font-mono text-blue-300">คุณเลือกสายนี้</span>
+                                <span class="px-2 py-0.5 rounded bg-blue-500/15 border border-blue-500/35 font-mono text-xs font-bold text-blue-200">TRACK A</span>
+                                <span id="trackATag" class="text-xs font-mono font-semibold text-blue-200">คุณเลือกสายนี้</span>
                             </div>
-                            <div id="trackATitle" class="text-sm sm:text-base font-bold text-zinc-50">Event-Driven / Async Queue</div>
-                            <p id="trackADesc" class="text-xs text-zinc-300 leading-relaxed"></p>
-                            <div class="flex flex-wrap gap-1.5 pt-1 font-mono text-[11px]">
-                                <span id="trackAReq" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">บังคับ: Message Queue</span>
-                                <span id="trackABan" class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">🔒 ห้ามใช้: Distributed Lock</span>
+                            <div id="trackATitle" class="text-sm sm:text-base font-bold text-zinc-50 leading-snug">Event-Driven / Async Queue</div>
+                            <p id="trackADesc" class="text-[13px] text-zinc-200 leading-relaxed"></p>
+                            <div class="flex flex-wrap gap-1.5 pt-1 font-mono text-xs">
+                                <span id="trackAReq" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-200 border border-emerald-500/30">บังคับ: Message Queue</span>
+                                <span id="trackABan" class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-200 border border-rose-500/30">🔒 ห้ามใช้: Distributed Lock</span>
                             </div>
                         </button>
 
                         <!-- Track B -->
                         <button type="button" id="cardTrackB" onclick="selectStrategy('strong-consistency')" class="text-left p-4 rounded-xl bg-canvas border border-hairline hover:border-zinc-500 transition space-y-2">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/35 font-mono text-[11px] font-bold text-rose-300">TRACK B</span>
-                                <span id="trackBTag" class="text-[11px] font-mono text-zinc-400">สายของคู่แข่ง</span>
+                                <span class="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/35 font-mono text-xs font-bold text-rose-200">TRACK B</span>
+                                <span id="trackBTag" class="text-xs font-mono text-zinc-300">สายของคู่แข่ง</span>
                             </div>
-                            <div id="trackBTitle" class="text-sm sm:text-base font-bold text-zinc-50">Strong Consistency / Sync Lock</div>
-                            <p id="trackBDesc" class="text-xs text-zinc-300 leading-relaxed"></p>
-                            <div class="flex flex-wrap gap-1.5 pt-1 font-mono text-[11px]">
-                                <span id="trackBReq" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">บังคับ: Distributed Lock</span>
-                                <span id="trackBBan" class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">🔒 ห้ามใช้: Message Queue</span>
+                            <div id="trackBTitle" class="text-sm sm:text-base font-bold text-zinc-50 leading-snug">Strong Consistency / Sync Lock</div>
+                            <p id="trackBDesc" class="text-[13px] text-zinc-200 leading-relaxed"></p>
+                            <div class="flex flex-wrap gap-1.5 pt-1 font-mono text-xs">
+                                <span id="trackBReq" class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-200 border border-emerald-500/30">บังคับ: Distributed Lock</span>
+                                <span id="trackBBan" class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-200 border border-rose-500/30">🔒 ห้ามใช้: Message Queue</span>
                             </div>
                         </button>
                     </div>
@@ -687,7 +694,7 @@
 
             <!-- Lobby Footer -->
             <div class="px-5 sm:px-6 py-4 bg-canvas/90 border-t border-hairline flex flex-wrap items-center justify-between gap-3 shrink-0">
-                <div class="flex items-center gap-2 text-xs sm:text-sm text-zinc-200">
+                <div class="flex items-center gap-2 text-[13px] sm:text-sm text-zinc-100">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                     <span id="lobbyFooterNote">เริ่มเกมด้วยกระดานว่างเปล่า พร้อมคลังอุปกรณ์เฉพาะโหมดด้านซ้ายมือ — คะแนนจะเปิดเผยเมื่อกดส่งงานหรือหมดเวลา</span>
                 </div>
@@ -707,19 +714,19 @@
             <!-- Broadcast Face-Off Header (Symmetric Inner-Aligned Names & Scores) -->
             <div class="bg-canvas border-b border-hairline px-5 sm:px-6 py-4 shrink-0">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <div class="flex items-center gap-2 text-xs font-mono text-zinc-300">
-                        <span id="sdModeBadge" class="px-2 py-0.5 rounded bg-surface border border-hairline text-blue-300">4. Application</span>
-                        <span id="sdDiffBadge" class="px-2 py-0.5 rounded bg-surface border border-hairline text-amber-300">Medium · L5</span>
-                        <span id="sdScenarioBadge" class="text-zinc-400 truncate max-w-[300px]"></span>
+                    <div class="flex items-center gap-2 text-[13px] font-mono text-zinc-200">
+                        <span id="sdModeBadge" class="px-2 py-0.5 rounded bg-surface border border-hairline text-blue-200">4. Application</span>
+                        <span id="sdDiffBadge" class="px-2 py-0.5 rounded bg-surface border border-hairline text-amber-200">Medium · L5</span>
+                        <span id="sdScenarioBadge" class="text-zinc-200 truncate max-w-[300px]"></span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <div class="flex items-center rounded-lg bg-surface border border-hairline p-0.5 text-[11px] font-mono">
+                        <div class="flex items-center rounded-lg bg-surface border border-hairline p-0.5 text-xs font-mono">
                             <button type="button" id="sdLangTh" onclick="setLanguage('th')" class="px-2 py-0.5 rounded bg-zinc-700 text-white font-semibold">TH</button>
-                            <button type="button" id="sdLangEn" onclick="setLanguage('en')" class="px-2 py-0.5 rounded text-zinc-400">EN</button>
+                            <button type="button" id="sdLangEn" onclick="setLanguage('en')" class="px-2 py-0.5 rounded text-zinc-300">EN</button>
                         </div>
-                        <div class="flex items-center rounded-lg bg-surface border border-hairline p-0.5 text-[11px] font-mono">
+                        <div class="flex items-center rounded-lg bg-surface border border-hairline p-0.5 text-xs font-mono">
                             <button type="button" id="sdCurThb" onclick="setCurrency('THB')" class="px-2 py-0.5 rounded bg-zinc-700 text-white font-semibold">฿</button>
-                            <button type="button" id="sdCurUsd" onclick="setCurrency('USD')" class="px-2 py-0.5 rounded text-zinc-400">$</button>
+                            <button type="button" id="sdCurUsd" onclick="setCurrency('USD')" class="px-2 py-0.5 rounded text-zinc-300">$</button>
                         </div>
                     </div>
                 </div>
@@ -729,42 +736,42 @@
                     <!-- LEFT PLAYER CARD (Name & Score flush RIGHT) -->
                     <div class="p-3.5 sm:p-4 rounded-xl bg-panel border border-blue-500/40 flex items-center justify-between gap-3 min-w-0">
                         <div class="space-y-1 min-w-0">
-                            <div id="sdYourVerdictPill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface border border-hairline font-mono text-xs font-bold text-zinc-300">--</div>
-                            <div id="sdYourTrackTag" class="font-mono text-[11px] text-blue-300 truncate max-w-[160px] xl:max-w-[200px]">TRACK A</div>
+                            <div id="sdYourVerdictPill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface border border-hairline font-mono text-xs font-bold text-zinc-200">--</div>
+                            <div id="sdYourTrackTag" class="font-mono text-xs text-blue-200 truncate max-w-[160px] xl:max-w-[200px]">TRACK A</div>
                         </div>
                         <div class="flex items-center gap-3 ml-auto text-right min-w-0 shrink-0">
                             <div class="min-w-0">
-                                <div id="sdYourName" class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-zinc-50 truncate max-w-[150px] xl:max-w-[210px] leading-tight">Architect_01</div>
-                                <div id="sdYourCostSub" class="font-mono text-xs text-zinc-400 mt-0.5">--</div>
+                                <div id="sdYourName" class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-zinc-50 truncate max-w-[150px] xl:max-w-[210px] leading-snug">Architect_01</div>
+                                <div id="sdYourCostSub" class="font-mono text-[13px] text-zinc-300 mt-0.5">--</div>
                             </div>
                             <div class="px-3.5 py-2 rounded-xl bg-blue-500/15 border border-blue-500/45 text-center shrink-0">
-                                <div id="sdYourScore" class="font-mono text-3xl sm:text-4xl font-extrabold text-blue-300 tabular-nums leading-none">--</div>
-                                <div class="font-mono text-[10px] text-blue-200/80 mt-0.5">/ 100</div>
+                                <div id="sdYourScore" class="font-mono text-3xl sm:text-4xl font-extrabold text-blue-200 tabular-nums leading-none">--</div>
+                                <div class="font-mono text-xs text-blue-100/90 mt-0.5">/ 100</div>
                             </div>
                         </div>
                     </div>
 
                     <!-- CENTER VS BADGE -->
                     <div class="flex flex-col items-center justify-center px-2">
-                        <div class="w-11 h-11 rounded-full bg-surface border border-hairline flex items-center justify-center font-mono text-sm font-extrabold text-zinc-200 shadow">VS</div>
-                        <div id="sdMarginBadge" class="font-mono text-[11px] font-bold text-zinc-400 mt-1">0</div>
+                        <div class="w-11 h-11 rounded-full bg-surface border border-hairline flex items-center justify-center font-mono text-sm font-extrabold text-zinc-100 shadow">VS</div>
+                        <div id="sdMarginBadge" class="font-mono text-xs font-bold text-zinc-300 mt-1">0</div>
                     </div>
 
                     <!-- RIGHT OPPONENT CARD (Score & Name flush LEFT) -->
                     <div class="p-3.5 sm:p-4 rounded-xl bg-panel border border-rose-500/40 flex items-center justify-between gap-3 min-w-0">
                         <div class="flex items-center gap-3 mr-auto text-left min-w-0 shrink-0">
                             <div class="px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-500/45 text-center shrink-0">
-                                <div id="sdOppScore" class="font-mono text-3xl sm:text-4xl font-extrabold text-rose-300 tabular-nums leading-none">--</div>
-                                <div class="font-mono text-[10px] text-rose-200/80 mt-0.5">/ 100</div>
+                                <div id="sdOppScore" class="font-mono text-3xl sm:text-4xl font-extrabold text-rose-200 tabular-nums leading-none">--</div>
+                                <div class="font-mono text-xs text-rose-100/90 mt-0.5">/ 100</div>
                             </div>
                             <div class="min-w-0">
-                                <div id="sdOppName" class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-zinc-50 truncate max-w-[150px] xl:max-w-[210px] leading-tight">DevNinja99</div>
-                                <div id="sdOppCostSub" class="font-mono text-xs text-zinc-400 mt-0.5">--</div>
+                                <div id="sdOppName" class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-zinc-50 truncate max-w-[150px] xl:max-w-[210px] leading-snug">DevNinja99</div>
+                                <div id="sdOppCostSub" class="font-mono text-[13px] text-zinc-300 mt-0.5">--</div>
                             </div>
                         </div>
                         <div class="space-y-1 text-right min-w-0">
-                            <div id="sdOppVerdictPill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface border border-hairline font-mono text-xs font-bold text-zinc-300">--</div>
-                            <div id="sdOppTrackTag" class="font-mono text-[11px] text-rose-300 truncate max-w-[160px] xl:max-w-[200px] ml-auto">TRACK B</div>
+                            <div id="sdOppVerdictPill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface border border-hairline font-mono text-xs font-bold text-zinc-200">--</div>
+                            <div id="sdOppTrackTag" class="font-mono text-xs text-rose-200 truncate max-w-[160px] xl:max-w-[200px] ml-auto">TRACK B</div>
                         </div>
                     </div>
                 </div>
@@ -776,29 +783,29 @@
                     <!-- Your Architecture Board -->
                     <div class="rounded-xl bg-canvas border border-hairline overflow-hidden flex flex-col">
                         <div class="px-4 py-2.5 bg-surface/60 border-b border-hairline flex items-center justify-between">
-                            <span id="sdYourBoardHeading" class="text-xs sm:text-sm font-bold text-blue-300">แผนผังสถาปัตยกรรมของคุณ</span>
-                            <span id="sdYourNodeSummary" class="font-mono text-xs text-zinc-400">0 อุปกรณ์</span>
+                            <span id="sdYourBoardHeading" class="text-[13px] sm:text-sm font-bold text-blue-200">แผนผังสถาปัตยกรรมของคุณ</span>
+                            <span id="sdYourNodeSummary" class="font-mono text-xs text-zinc-300">0 อุปกรณ์</span>
                         </div>
                         <div id="yourMiniBoard" class="relative h-60 w-full canvas-grid overflow-hidden"></div>
-                        <div id="yourAnalysisBox" class="p-3.5 border-t border-hairline bg-panel/70 text-xs text-zinc-200 leading-relaxed space-y-1"></div>
+                        <div id="yourAnalysisBox" class="p-3.5 border-t border-hairline bg-panel/70 text-[13px] text-zinc-100 leading-relaxed space-y-1.5"></div>
                     </div>
 
                     <!-- Opponent Architecture Board -->
                     <div class="rounded-xl bg-canvas border border-hairline overflow-hidden flex flex-col">
                         <div class="px-4 py-2.5 bg-surface/60 border-b border-hairline flex items-center justify-between">
-                            <span id="sdOppBoardHeading" class="text-xs sm:text-sm font-bold text-rose-300">แผนผังสถาปัตยกรรมของคู่แข่ง</span>
-                            <span id="sdOppNodeSummary" class="font-mono text-xs text-zinc-400">4 อุปกรณ์</span>
+                            <span id="sdOppBoardHeading" class="text-[13px] sm:text-sm font-bold text-rose-200">แผนผังสถาปัตยกรรมของคู่แข่ง</span>
+                            <span id="sdOppNodeSummary" class="font-mono text-xs text-zinc-300">4 อุปกรณ์</span>
                         </div>
                         <div id="oppMiniBoard" class="relative h-60 w-full canvas-grid overflow-hidden"></div>
-                        <div id="oppAnalysisBox" class="p-3.5 border-t border-hairline bg-panel/70 text-xs text-zinc-200 leading-relaxed space-y-1"></div>
+                        <div id="oppAnalysisBox" class="p-3.5 border-t border-hairline bg-panel/70 text-[13px] text-zinc-100 leading-relaxed space-y-1.5"></div>
                     </div>
                 </div>
 
                 <!-- 4-Category Score Breakdown Table -->
                 <div class="rounded-xl bg-canvas border border-hairline p-4 space-y-3">
                     <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-bold text-zinc-100" data-i18n="sdBreakdownTitle">ตารางเปรียบเทียบคะแนนรายหมวดหมู่</h3>
-                        <span class="font-mono text-xs text-zinc-400" data-i18n="sdDeterministicTag">Deterministic Architecture Engine</span>
+                        <h3 class="text-sm sm:text-base font-bold text-zinc-50" data-i18n="sdBreakdownTitle">ตารางเปรียบเทียบคะแนนรายหมวดหมู่</h3>
+                        <span class="font-mono text-xs text-zinc-300" data-i18n="sdDeterministicTag">Deterministic Architecture Engine</span>
                     </div>
                     <div id="sdCategoryRows" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
                 </div>
@@ -807,10 +814,10 @@
             <!-- Showdown Footer -->
             <div class="px-5 sm:px-6 py-4 bg-canvas/90 border-t border-hairline flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <button type="button" onclick="closeShowdownModal()" class="px-4 py-2 rounded-lg bg-surface hover:bg-zinc-800 border border-hairline text-xs sm:text-sm font-semibold text-zinc-200 transition" data-i18n="viewReadonlyBtn">
+                    <button type="button" onclick="closeShowdownModal()" class="px-4 py-2 rounded-lg bg-surface hover:bg-zinc-800 border border-hairline text-xs sm:text-sm font-semibold text-zinc-100 transition" data-i18n="viewReadonlyBtn">
                         ดูกระดานย้อนหลัง (Read-Only)
                     </button>
-                    <span id="sdCloudSaveBadge" class="hidden px-2.5 py-1 rounded-lg border font-mono text-[11px] items-center gap-1.5"></span>
+                    <span id="sdCloudSaveBadge" class="hidden px-2.5 py-1 rounded-lg border font-mono text-xs items-center gap-1.5"></span>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
                     <button type="button" onclick="openLeaderboardModal()" class="px-3.5 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
@@ -838,10 +845,10 @@
         <div class="w-full max-w-4xl max-h-[92vh] rounded-2xl bg-panel border border-hairline shadow-2xl flex flex-col overflow-hidden">
             <div class="px-5 py-3.5 border-b border-hairline flex items-center justify-between">
                 <div>
-                    <h3 class="text-sm sm:text-base font-bold text-zinc-50" data-i18n="pngPreviewTitle">พรีวิวรูปภาพผลการแข่งขัน (PNG · 1600×1040 px)</h3>
-                    <p class="text-xs text-zinc-400" data-i18n="pngPreviewDesc">ดาวน์โหลดอัตโนมัติแล้ว หรือสามารถคลิกขวาที่รูปเพื่อบันทึกได้ทันที</p>
+                    <h3 class="text-base font-bold text-zinc-50" data-i18n="pngPreviewTitle">พรีวิวรูปภาพผลการแข่งขัน (PNG · 1600×1040 px)</h3>
+                    <p class="text-[13px] text-zinc-300" data-i18n="pngPreviewDesc">ดาวน์โหลดอัตโนมัติแล้ว หรือสามารถคลิกขวาที่รูปเพื่อบันทึกได้ทันที</p>
                 </div>
-                <button type="button" onclick="closePngPreviewModal()" class="p-1.5 rounded-lg bg-surface hover:bg-zinc-800 text-zinc-300">✕</button>
+                <button type="button" onclick="closePngPreviewModal()" class="p-1.5 rounded-lg bg-surface hover:bg-zinc-800 text-zinc-200">✕</button>
             </div>
             <div class="flex-1 overflow-auto p-4 bg-canvas flex items-center justify-center">
                 <img id="pngPreviewImage" src="" alt="Match Result Card" class="max-w-full h-auto rounded-xl border border-hairline shadow-xl" />
@@ -854,147 +861,51 @@
     </div>
 
     <!-- ======================================================================= -->
-    <!-- 6. PRODUCTION BACKEND & DATABASE BLUEPRINT MODAL                        -->
-    <!-- ======================================================================= -->
-    <div id="blueprintModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-        <div class="w-full max-w-4xl max-h-[92vh] rounded-2xl bg-panel border border-hairline shadow-2xl flex flex-col overflow-hidden">
-            <div class="px-5 py-4 border-b border-hairline bg-canvas/80 flex items-center justify-between gap-3">
-                <div>
-                    <h3 class="text-base font-bold text-zinc-50">📐 Production Backend &amp; Database Blueprint</h3>
-                    <p class="text-xs text-zinc-400">โครงสร้างสถาปัตยกรรมฝั่งเซิร์ฟเวอร์และฐานข้อมูลสำหรับนำไปขึ้นระบบจริง (Scale 100k+ Concurrent)</p>
-                </div>
-                <button type="button" onclick="closeBlueprintModal()" class="p-1.5 rounded-lg bg-surface hover:bg-zinc-800 text-zinc-300">✕</button>
-            </div>
-            <div class="px-5 pt-3 border-b border-hairline flex items-center gap-2 bg-canvas/40">
-                <button type="button" id="bpTabArch" onclick="switchBlueprintTab('arch')" class="px-3 py-2 text-xs font-semibold border-b-2 border-blue-500 text-blue-300">1. System Architecture</button>
-                <button type="button" id="bpTabDb" onclick="switchBlueprintTab('db')" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-zinc-400 hover:text-zinc-200">2. PostgreSQL + Redis Schema</button>
-                <button type="button" id="bpTabWs" onclick="switchBlueprintTab('ws')" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-zinc-400 hover:text-zinc-200">3. WebSocket Events &amp; Anti-Cheat</button>
-            </div>
-            <div class="flex-1 overflow-y-auto p-5 text-xs sm:text-sm text-zinc-200 space-y-4">
-                <div id="bpContentArch" class="space-y-3">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div class="p-3.5 rounded-xl bg-canvas border border-hairline space-y-1">
-                            <div class="font-mono text-xs text-blue-300 font-bold">1. Realtime Match Engine (Go / Node.js + Socket.io)</div>
-                            <p class="text-xs text-zinc-300 leading-relaxed">ทำงานแบบ <b>Server-Authoritative</b> คุมนาฬิกานับถอยหลัง, รัน Graph Traversal คำนวณคะแนน (Throughput, Latency, SPOF, Budget) ฝั่งเซิร์ฟเวอร์ใน &lt;5ms เพื่อป้องกันผู้เล่นแก้คะแนนฝั่งเบราว์เซอร์</p>
-                        </div>
-                        <div class="p-3.5 rounded-xl bg-canvas border border-hairline space-y-1">
-                            <div class="font-mono text-xs text-rose-300 font-bold">2. Hot Match State &amp; Pub/Sub (Redis Cluster)</div>
-                            <p class="text-xs text-zinc-300 leading-relaxed">เก็บ State ห้องที่กำลังแข่ง (<code class="text-zinc-100">room:{code}</code>) แยกเก็บกระดานของแต่ละฝั่งเพื่อบังคับ <b>Blind Scoring</b> และใช้คำสั่ง Atomic (<code class="text-zinc-100">HSETNX</code>) ป้องกันผู้เล่นคนที่ 3 แย่งเข้าห้องพร้อมกัน</p>
-                        </div>
-                        <div class="p-3.5 rounded-xl bg-canvas border border-hairline space-y-1">
-                            <div class="font-mono text-xs text-emerald-300 font-bold">3. Persistent ACID Store (PostgreSQL)</div>
-                            <p class="text-xs text-zinc-300 leading-relaxed">เก็บข้อมูลบัญชีผู้ใช้, อันดับ ELO Rating, คลังโจทย์ 7 สายงาน IT (JSONB), ประวัติแมตช์ และ Snapshot แผนผังของทุกแมตช์สำหรับดู Replay ย้อนหลัง</p>
-                        </div>
-                        <div class="p-3.5 rounded-xl bg-canvas border border-hairline space-y-1">
-                            <div class="font-mono text-xs text-amber-300 font-bold">4. Async AI Judge Worker (BullMQ / Kafka)</div>
-                            <p class="text-xs text-zinc-300 leading-relaxed">เมื่อจบแมตช์ ระบบตัดสินคะแนนหลักทันทีด้วย Rule Engine แล้วส่ง JSON Graph ทั้ง 2 ฝั่งเข้า Queue ให้ LLM วิเคราะห์จุดแข็ง/จุดอ่อนเชิงลึกและสตรีมกลับเข้าหน้า Showdown</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="bpContentDb" class="hidden space-y-3">
-                    <pre class="p-4 rounded-xl bg-canvas border border-hairline font-mono text-xs text-emerald-300 overflow-x-auto leading-relaxed">-- PostgreSQL Core Tables
-CREATE TABLE users (
-  id UUID PRIMARY KEY,
-  callsign VARCHAR(32) UNIQUE NOT NULL,
-  elo_rating INT DEFAULT 1200,
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-CREATE TABLE matches (
-  id UUID PRIMARY KEY,
-  room_code CHAR(6) NOT NULL,
-  it_mode VARCHAR(32) NOT NULL,
-  difficulty VARCHAR(16) NOT NULL,
-  scenario_id VARCHAR(64) NOT NULL,
-  status VARCHAR(20) NOT NULL, -- waiting | active | finished
-  started_at TIMESTAMPTZ,
-  ended_at TIMESTAMPTZ,
-  winner_user_id UUID REFERENCES users(id)
-);
-
-CREATE TABLE match_submissions (
-  match_id UUID REFERENCES matches(id),
-  user_id UUID REFERENCES users(id),
-  track_key VARCHAR(32) NOT NULL,
-  graph_json JSONB NOT NULL,     -- { nodes: [...], edges: [...] }
-  score_breakdown JSONB NOT NULL, -- { scale, latency, avail, cost }
-  total_score INT NOT NULL,
-  submitted_at TIMESTAMPTZ DEFAULT NOW(),
-  PRIMARY KEY (match_id, user_id)
-);
-
--- Redis Key Design (TTL 2 Hours)
--- room:{code}:meta          -> HASH { hostId, guestId, mode, diff, endsAt }
--- room:{code}:graph:{uid}   -> STRING (JSON Graph - Private until finished)
--- room:{code}:submitted     -> SET { uid1, uid2 }</pre>
-                </div>
-
-                <div id="bpContentWs" class="hidden space-y-3">
-                    <pre class="p-4 rounded-xl bg-canvas border border-hairline font-mono text-xs text-blue-300 overflow-x-auto leading-relaxed">// Client -> Server Events
-socket.emit('room:create', { callsign, mode, difficulty, track });
-socket.emit('room:join',   { roomCode, callsign });
-socket.emit('graph:patch', { roomCode, nodes, edges }); // Stored privately in Redis
-socket.emit('match:submit',{ roomCode });               // Locks user board on server
-
-// Server -> Client Broadcasts (Zero-Spoiler Blind Scoring)
-socket.on('rival:telemetry', { nodeCount, submitted }); // Never sends rival graph/score!
-socket.on('match:verdict', {
-  yourScore, oppScore,
-  yourBreakdown, oppBreakdown,
-  oppGraph, aiSummary
-}); // Emitted ONLY when both players submit or server timer reaches 00:00</pre>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ======================================================================= -->
-    <!-- 7. QUICK EDIT CALLSIGN MODAL (Clicking Name in HUD)                     -->
+    <!-- 6. QUICK EDIT CALLSIGN MODAL (Clicking Name in HUD)                     -->
     <!-- ======================================================================= -->
     <div id="editNameModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="w-full max-w-sm rounded-xl bg-panel border border-hairline p-5 space-y-4 shadow-2xl">
-            <h3 id="editNameModalTitle" class="text-sm font-bold text-zinc-50">แก้ไขชื่อผู้เล่น</h3>
+            <h3 id="editNameModalTitle" class="text-base font-bold text-zinc-50">แก้ไขชื่อผู้เล่น</h3>
             <input type="text" id="quickNameInput" maxlength="20" class="w-full px-3.5 py-2.5 rounded-lg bg-canvas border border-hairline text-base font-bold text-zinc-50 focus:outline-none focus:border-blue-500" />
             <div class="flex justify-end gap-2">
-                <button type="button" onclick="closeEditNameModal()" class="px-3.5 py-1.5 rounded-lg bg-surface hover:bg-zinc-800 text-xs font-semibold text-zinc-200">ยกเลิก</button>
-                <button type="button" onclick="saveQuickName()" class="px-4 py-1.5 rounded-lg bg-player hover:bg-blue-500 text-xs font-semibold text-white">บันทึก</button>
+                <button type="button" onclick="closeEditNameModal()" class="px-3.5 py-1.5 rounded-lg bg-surface hover:bg-zinc-800 text-[13px] font-semibold text-zinc-100">ยกเลิก</button>
+                <button type="button" onclick="saveQuickName()" class="px-4 py-1.5 rounded-lg bg-player hover:bg-blue-500 text-[13px] font-semibold text-white">บันทึก</button>
             </div>
         </div>
     </div>
 
     <!-- ======================================================================= -->
-    <!-- 7.5 SUPABASE LEADERBOARD & RECENT MATCHES MODAL                         -->
+    <!-- 7. SUPABASE LEADERBOARD & RECENT MATCHES MODAL                          -->
     <!-- ======================================================================= -->
     <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
         <div class="w-full max-w-4xl max-h-[90vh] rounded-2xl bg-panel border border-hairline shadow-2xl flex flex-col overflow-hidden">
             <div class="px-5 py-4 border-b border-hairline bg-canvas/80 flex items-center justify-between gap-3 shrink-0">
                 <div>
-                    <h3 class="text-base font-bold text-zinc-50 flex items-center gap-2">
+                    <h3 class="text-base sm:text-lg font-bold text-zinc-50 flex items-center gap-2">
                         <span>🏆</span>
                         <span id="lbModalTitle">ตารางอันดับและประวัติแมตช์ (Supabase Live)</span>
                     </h3>
-                    <p id="lbModalSubtitle" class="text-xs text-zinc-400">ดึงข้อมูลสดจากฐานข้อมูล PostgreSQL · นับเฉพาะคะแนนผู้เล่นจริง</p>
+                    <p id="lbModalSubtitle" class="text-[13px] text-zinc-300">ดึงข้อมูลสดจากฐานข้อมูล PostgreSQL · นับเฉพาะคะแนนผู้เล่นจริง</p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="refreshLeaderboardData()" class="px-2.5 py-1.5 rounded-lg bg-surface hover:bg-zinc-800 border border-hairline font-mono text-xs text-zinc-200 transition">↻ รีเฟรช</button>
-                    <button type="button" onclick="closeLeaderboardModal()" class="p-1.5 rounded-lg bg-surface hover:bg-zinc-800 text-zinc-300">✕</button>
+                    <button type="button" onclick="refreshLeaderboardData()" class="px-2.5 py-1.5 rounded-lg bg-surface hover:bg-zinc-800 border border-hairline font-mono text-[13px] text-zinc-100 transition">↻ รีเฟรช</button>
+                    <button type="button" onclick="closeLeaderboardModal()" class="p-1.5 rounded-lg bg-surface hover:bg-zinc-800 text-zinc-200">✕</button>
                 </div>
             </div>
 
             <div class="px-5 pt-3 border-b border-hairline flex items-center gap-2 bg-canvas/40 shrink-0">
-                <button type="button" id="lbTabRanks" onclick="switchLeaderboardTab('ranks')" class="px-3 py-2 text-xs font-semibold border-b-2 border-amber-400 text-amber-200">🏆 อันดับผู้เล่น (Leaderboard)</button>
-                <button type="button" id="lbTabHistory" onclick="switchLeaderboardTab('history')" class="px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-zinc-400 hover:text-zinc-200">📜 ประวัติแมตช์ล่าสุด (Recent)</button>
+                <button type="button" id="lbTabRanks" onclick="switchLeaderboardTab('ranks')" class="px-3 py-2 text-[13px] font-semibold border-b-2 border-amber-400 text-amber-200">🏆 อันดับผู้เล่น (Leaderboard)</button>
+                <button type="button" id="lbTabHistory" onclick="switchLeaderboardTab('history')" class="px-3 py-2 text-[13px] font-semibold border-b-2 border-transparent text-zinc-300 hover:text-zinc-100">📜 ประวัติแมตช์ล่าสุด (Recent)</button>
             </div>
 
             <div class="flex-1 overflow-y-auto p-4 sm:p-5">
-                <div id="lbLoadingState" class="hidden py-10 text-center text-xs font-mono text-zinc-400">⏳ กำลังโหลดข้อมูลจาก Supabase...</div>
-                <div id="lbErrorState" class="hidden p-4 rounded-xl bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200 leading-relaxed space-y-1"></div>
+                <div id="lbLoadingState" class="hidden py-10 text-center text-[13px] font-mono text-zinc-300">⏳ กำลังโหลดข้อมูลจาก Supabase...</div>
+                <div id="lbErrorState" class="hidden p-4 rounded-xl bg-amber-500/10 border border-amber-500/35 text-[13px] text-amber-100 leading-relaxed space-y-1"></div>
 
                 <div id="lbRanksPanel" class="overflow-x-auto">
-                    <table class="w-full text-left text-xs border-collapse">
+                    <table class="w-full text-left text-[13px] border-collapse">
                         <thead>
-                            <tr class="border-b border-hairline text-zinc-400 font-mono">
+                            <tr class="border-b border-hairline text-zinc-300 font-mono text-xs">
                                 <th class="py-2.5 px-3 w-14">#</th>
                                 <th class="py-2.5 px-3">ผู้เล่น (Callsign)</th>
                                 <th class="py-2.5 px-3 text-right">ชนะ</th>
@@ -1008,9 +919,9 @@ socket.on('match:verdict', {
                 </div>
 
                 <div id="lbHistoryPanel" class="hidden overflow-x-auto">
-                    <table class="w-full text-left text-xs border-collapse">
+                    <table class="w-full text-left text-[13px] border-collapse">
                         <thead>
-                            <tr class="border-b border-hairline text-zinc-400 font-mono">
+                            <tr class="border-b border-hairline text-zinc-300 font-mono text-xs">
                                 <th class="py-2.5 px-3">โหมด / ระดับ</th>
                                 <th class="py-2.5 px-3">คู่แข่ง</th>
                                 <th class="py-2.5 px-3 text-center">คะแนน</th>
@@ -1040,7 +951,7 @@ socket.on('match:verdict', {
 
         const I18N = {
             th: {
-                lobbyTitle: 'ArchDuel — ห้องเตรียมการแข่งขันออกแบบสถาปัตยกรรม 1v1',
+                lobbyTitle: 'ArchDuel',
                 lobbySubtitle: 'โจทย์เดียวกัน แต่บังคับเลือกใช้วิธีคนละสาย · ซ่อนคะแนนจนกว่าจะส่งงานหรือหมดเวลา',
                 playModeSoloTitle: 'ฝึกซ้อมเดี่ยว (Solo vs AI Bot)',
                 playModeSoloDesc: 'เริ่มจากกระดานว่าง เลือกอุปกรณ์เฉพาะโหมดมาออกแบบแข่งกับคู่แข่งจำลอง',
@@ -1646,8 +1557,8 @@ socket.on('match:verdict', {
                 const a = document.getElementById(idA);
                 const b = document.getElementById(idB);
                 if (!a || !b) return;
-                a.className = isA ? 'px-2 py-1 rounded bg-zinc-700 text-white font-semibold transition' : 'px-2 py-1 rounded text-zinc-400 hover:text-zinc-100 transition';
-                b.className = !isA ? 'px-2 py-1 rounded bg-zinc-700 text-white font-semibold transition' : 'px-2 py-1 rounded text-zinc-400 hover:text-zinc-100 transition';
+                a.className = isA ? 'px-2 py-1 rounded bg-zinc-700 text-white font-semibold transition' : 'px-2 py-1 rounded text-zinc-300 hover:text-white transition';
+                b.className = !isA ? 'px-2 py-1 rounded bg-zinc-700 text-white font-semibold transition' : 'px-2 py-1 rounded text-zinc-300 hover:text-white transition';
             };
             setPair('topLangTh', 'topLangEn', currentLang === 'th');
             setPair('lobbyLangTh', 'lobbyLangEn', currentLang === 'th');
@@ -1708,9 +1619,9 @@ socket.on('match:verdict', {
                 const lockedGuest = playMode === 'online' && onlineRole === 'guest';
                 return `
                     <button type="button" ${lockedGuest ? 'disabled' : `onclick="setGameMode('${key}', false)"`}
-                        class="p-2.5 rounded-xl border text-left transition flex items-center gap-2 ${active ? 'bg-blue-500/15 border-blue-500 text-zinc-50' : 'bg-canvas border-hairline hover:border-zinc-500 text-zinc-300'} ${lockedGuest ? 'opacity-50 cursor-not-allowed' : ''}">
+                        class="p-2.5 rounded-xl border text-left transition flex items-center gap-2 ${active ? 'bg-blue-500/15 border-blue-500 text-white' : 'bg-canvas border-hairline hover:border-zinc-500 text-zinc-100'} ${lockedGuest ? 'opacity-60 cursor-not-allowed' : ''}">
                         <span class="text-base shrink-0">${m.icon}</span>
-                        <span class="text-xs font-semibold truncate">${m.shortLabel[currentLang]}</span>
+                        <span class="text-[13px] font-semibold leading-snug truncate">${m.shortLabel[currentLang]}</span>
                     </button>
                 `;
             });
@@ -1718,9 +1629,9 @@ socket.on('match:verdict', {
             const lockedGuest = playMode === 'online' && onlineRole === 'guest';
             modeButtons.push(`
                 <button type="button" ${lockedGuest ? 'disabled' : `onclick="randomizeModeAndDifficulty()"`}
-                    class="p-2.5 rounded-xl border text-left transition flex items-center gap-2 ${isRandomSelected ? 'bg-violet-500/20 border-violet-400 text-violet-100' : 'bg-canvas border-violet-500/40 hover:border-violet-400 text-violet-200'} ${lockedGuest ? 'opacity-50 cursor-not-allowed' : ''}">
+                    class="p-2.5 rounded-xl border text-left transition flex items-center gap-2 ${isRandomSelected ? 'bg-violet-500/20 border-violet-400 text-violet-50' : 'bg-canvas border-violet-500/40 hover:border-violet-400 text-violet-100'} ${lockedGuest ? 'opacity-60 cursor-not-allowed' : ''}">
                     <span class="text-base shrink-0">🎲</span>
-                    <span class="text-xs font-bold truncate">${currentLang === 'th' ? '8. Random (สุ่ม)' : '8. Random Mix'}</span>
+                    <span class="text-[13px] font-bold leading-snug truncate">${currentLang === 'th' ? '8. Random (สุ่ม)' : '8. Random Mix'}</span>
                 </button>
             `);
 
@@ -1737,13 +1648,13 @@ socket.on('match:verdict', {
                 const active = currentDifficulty === key;
                 return `
                     <button type="button" ${lockedGuest ? 'disabled' : `onclick="setDifficulty('${key}')"`}
-                        class="p-2.5 rounded-xl border text-left transition ${active ? 'bg-surface border-blue-500' : 'bg-canvas border-hairline hover:border-zinc-500'} ${lockedGuest ? 'opacity-50 cursor-not-allowed' : ''}">
+                        class="p-2.5 rounded-xl border text-left transition ${active ? 'bg-surface border-blue-500' : 'bg-canvas border-hairline hover:border-zinc-500'} ${lockedGuest ? 'opacity-60 cursor-not-allowed' : ''}">
                         <div class="flex items-center justify-between gap-1">
-                            <span class="px-1.5 py-0.5 rounded border font-mono text-[10px] font-bold ${d.badgeClass}">${d.code}</span>
-                            <span class="font-mono text-xs font-bold text-zinc-100">${d.timeLabel}</span>
+                            <span class="px-1.5 py-0.5 rounded border font-mono text-[11px] font-bold ${d.badgeClass}">${d.code}</span>
+                            <span class="font-mono text-xs font-bold text-zinc-50">${d.timeLabel}</span>
                         </div>
-                        <div class="text-xs font-semibold text-zinc-100 mt-1.5 truncate">${d.title[currentLang]}</div>
-                        <div class="font-mono text-[10px] text-zinc-400 mt-0.5">${d.elo}</div>
+                        <div class="text-[13px] font-semibold text-zinc-50 leading-snug mt-1.5 truncate">${d.title[currentLang]}</div>
+                        <div class="font-mono text-[11px] text-zinc-300 mt-0.5">${d.elo}</div>
                     </button>
                 `;
             }).join('');
@@ -1847,15 +1758,15 @@ socket.on('match:verdict', {
 
             cardA.className = isA
                 ? 'text-left p-4 rounded-xl bg-canvas border-2 border-blue-500 transition space-y-2'
-                : 'text-left p-4 rounded-xl bg-canvas border border-hairline hover:border-zinc-500 transition space-y-2 opacity-80';
+                : 'text-left p-4 rounded-xl bg-canvas border border-hairline hover:border-zinc-500 transition space-y-2 opacity-95';
             cardB.className = !isA
                 ? 'text-left p-4 rounded-xl bg-canvas border-2 border-blue-500 transition space-y-2'
-                : 'text-left p-4 rounded-xl bg-canvas border border-hairline hover:border-zinc-500 transition space-y-2 opacity-80';
+                : 'text-left p-4 rounded-xl bg-canvas border border-hairline hover:border-zinc-500 transition space-y-2 opacity-95';
 
             tagA.innerText = isA ? (currentLang === 'th' ? 'คุณเลือกสายนี้' : 'YOUR TRACK') : (currentLang === 'th' ? 'สายของคู่แข่ง' : 'RIVAL TRACK');
             tagB.innerText = !isA ? (currentLang === 'th' ? 'คุณเลือกสายนี้' : 'YOUR TRACK') : (currentLang === 'th' ? 'สายของคู่แข่ง' : 'RIVAL TRACK');
-            tagA.className = isA ? 'text-[11px] font-mono font-bold text-blue-300' : 'text-[11px] font-mono text-rose-300';
-            tagB.className = !isA ? 'text-[11px] font-mono font-bold text-blue-300' : 'text-[11px] font-mono text-rose-300';
+            tagA.className = isA ? 'text-xs font-mono font-bold text-blue-200' : 'text-xs font-mono text-rose-200';
+            tagB.className = !isA ? 'text-xs font-mono font-bold text-blue-200' : 'text-xs font-mono text-rose-200';
         }
 
         function updateModeTextsUI() {
@@ -1882,7 +1793,7 @@ socket.on('match:verdict', {
 
             // Lobby Scenario Card
             const lBadge = document.getElementById('lobbyScenarioBadge');
-            lBadge.className = `px-2 py-0.5 rounded border font-mono text-[11px] font-semibold ${d.badgeClass}`;
+            lBadge.className = `px-2 py-0.5 rounded border font-mono text-xs font-semibold ${d.badgeClass}`;
             lBadge.innerText = `${d.code} · ${d.title[currentLang]}`;
             const syncNote = document.getElementById('scenarioSyncNote');
             if (syncNote) {
@@ -2022,7 +1933,7 @@ socket.on('match:verdict', {
                         onclick="${disabled ? '' : `addNode('${type}')`}"
                         class="p-2.5 rounded-xl border transition select-none ${
                             disabled
-                                ? 'bg-canvas/40 border-hairline/60 opacity-45 cursor-not-allowed'
+                                ? 'bg-canvas/40 border-hairline/60 opacity-60 cursor-not-allowed'
                                 : isMandatory
                                     ? 'bg-canvas hover:bg-surface border-emerald-500/45 hover:border-emerald-400 cursor-pointer'
                                     : 'bg-canvas hover:bg-surface border-hairline hover:border-zinc-500 cursor-pointer'
@@ -2033,18 +1944,18 @@ socket.on('match:verdict', {
                                     ${item.icon}
                                 </div>
                                 <div class="min-w-0">
-                                    <div class="text-xs font-semibold text-zinc-100 truncate">${escapeHtml(item.label)}</div>
-                                    <div class="text-[11px] text-zinc-400 truncate">${escapeHtml(item.role[currentLang])}</div>
+                                    <div class="text-[13px] font-semibold text-zinc-50 leading-snug truncate">${escapeHtml(item.label)}</div>
+                                    <div class="text-xs text-zinc-300 leading-snug truncate">${escapeHtml(item.role[currentLang])}</div>
                                 </div>
                             </div>
-                            <span class="font-mono text-[11px] font-semibold ${item.cost === 0 ? 'text-emerald-300' : 'text-zinc-200'} shrink-0">${costText}</span>
+                            <span class="font-mono text-xs font-semibold ${item.cost === 0 ? 'text-emerald-300' : 'text-zinc-100'} shrink-0">${costText}</span>
                         </div>
-                        <div class="mt-1.5 flex items-center justify-between gap-1 text-[10px] font-mono">
-                            <span class="text-zinc-400 truncate">${escapeHtml(item.spec)}</span>
+                        <div class="mt-1.5 flex items-center justify-between gap-1 text-[11px] font-mono">
+                            <span class="text-zinc-300 truncate">${escapeHtml(item.spec)}</span>
                             ${isBanned
-                                ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 shrink-0">🔒 ${currentLang === 'th' ? 'ผิดสาย' : 'LOCKED'}</span>`
+                                ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-200 shrink-0">🔒 ${currentLang === 'th' ? 'ผิดสาย' : 'LOCKED'}</span>`
                                 : isMandatory
-                                    ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 shrink-0">★ ${currentLang === 'th' ? 'บังคับ' : 'REQ'}</span>`
+                                    ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-200 shrink-0">★ ${currentLang === 'th' ? 'บังคับ' : 'REQ'}</span>`
                                     : ''
                             }
                         </div>
@@ -2245,22 +2156,22 @@ socket.on('match:verdict', {
                                     <div class="w-6 h-6 rounded-md bg-surface border border-hairline flex items-center justify-center shrink-0">
                                         ${meta.icon}
                                     </div>
-                                    <div class="text-xs font-bold text-zinc-100 leading-tight truncate">${escapeHtml(meta.label)}</div>
+                                    <div class="text-[13px] font-bold text-zinc-50 leading-snug truncate">${escapeHtml(meta.label)}</div>
                                 </div>
                                 ${!locked ? `
                                     <button type="button"
                                         onmousedown="event.stopPropagation()"
                                         onclick="event.stopPropagation(); deleteNode('${node.id}')"
                                         title="${currentLang === 'th' ? 'ลบอุปกรณ์' : 'Delete node'}"
-                                        class="w-5 h-5 rounded hover:bg-rose-500/20 text-zinc-500 hover:text-rose-300 flex items-center justify-center text-xs shrink-0 transition">×</button>
+                                        class="w-5 h-5 rounded hover:bg-rose-500/20 text-zinc-300 hover:text-rose-200 flex items-center justify-center text-sm shrink-0 transition">×</button>
                                 ` : ''}
                             </div>
-                            <div class="flex items-center justify-between gap-1 text-[10px] font-mono">
-                                <span class="text-zinc-400 truncate">${escapeHtml(meta.spec)}</span>
-                                <span class="text-zinc-200 font-semibold shrink-0">${costText}</span>
+                            <div class="flex items-center justify-between gap-1 text-[11px] font-mono">
+                                <span class="text-zinc-300 truncate">${escapeHtml(meta.spec)}</span>
+                                <span class="text-zinc-50 font-semibold shrink-0">${costText}</span>
                             </div>
                             ${alertMsg ? `
-                                <div class="px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/35 text-[10px] font-mono font-semibold text-rose-300 truncate">
+                                <div class="px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/35 text-[11px] font-mono font-semibold text-rose-200 truncate">
                                     ⚠ ${escapeHtml(alertMsg)}
                                 </div>
                             ` : ''}
@@ -2652,7 +2563,7 @@ socket.on('match:verdict', {
             const overBudget = res.totalCost > BUDGET_USD;
             if (budgetEl) {
                 budgetEl.innerText = `${formatMoney(res.totalCost, 'short')} / ${formatMoney(BUDGET_USD, 'short')}`;
-                budgetEl.className = overBudget ? 'font-mono font-semibold text-rose-400' : 'font-mono font-semibold text-zinc-100';
+                budgetEl.className = overBudget ? 'font-mono font-semibold text-rose-300' : 'font-mono font-semibold text-zinc-50';
             }
             if (budgetBar) {
                 const pct = Math.min(100, Math.round((res.totalCost / BUDGET_USD) * 100));
@@ -2665,15 +2576,15 @@ socket.on('match:verdict', {
             if (latBadge) {
                 latBadge.innerText = res.nodeCount === 0 ? 'p99: --' : `p99: ~${res.p99}ms`;
                 latBadge.className = res.nodeCount === 0
-                    ? 'font-mono text-xs text-zinc-400'
-                    : (res.p99 <= 50 ? 'font-mono text-xs text-emerald-300 font-semibold' : (res.p99 <= 120 ? 'font-mono text-xs text-amber-300' : 'font-mono text-xs text-rose-400'));
+                    ? 'font-mono text-[13px] text-zinc-300'
+                    : (res.p99 <= 50 ? 'font-mono text-[13px] text-emerald-300 font-semibold' : (res.p99 <= 120 ? 'font-mono text-[13px] text-amber-200 font-semibold' : 'font-mono text-[13px] text-rose-300 font-semibold'));
             }
 
             // Checklist rendering
             const clEl = document.getElementById('checklistItems');
             if (clEl) {
                 clEl.innerHTML = res.checklist.map((item) => `
-                    <li class="flex items-start gap-2 ${item.ok ? 'text-emerald-300' : 'text-zinc-400'}">
+                    <li class="flex items-start gap-2 ${item.ok ? 'text-emerald-200' : 'text-zinc-300'}">
                         <span class="font-mono shrink-0 mt-0.5">${item.ok ? '✓' : '○'}</span>
                         <span class="leading-snug">${escapeHtml(item.text)}</span>
                     </li>
@@ -2697,17 +2608,17 @@ socket.on('match:verdict', {
             if (!reveal) {
                 pScoreEl.innerText = '--';
                 eScoreEl.innerText = '--';
-                pScoreEl.className = 'font-mono text-xl xl:text-2xl font-extrabold text-zinc-400 tabular-nums';
-                eScoreEl.className = 'font-mono text-xl xl:text-2xl font-extrabold text-zinc-400 tabular-nums';
+                pScoreEl.className = 'font-mono text-xl xl:text-2xl font-extrabold text-zinc-200 tabular-nums';
+                eScoreEl.className = 'font-mono text-xl xl:text-2xl font-extrabold text-zinc-200 tabular-nums';
                 blindBadge.innerText = currentLang === 'th' ? '🔒 ซ่อนคะแนน' : '🔒 BLIND';
-                blindBadge.className = 'px-2 py-0.5 rounded bg-surface border border-hairline font-mono text-[10px] text-zinc-300';
+                blindBadge.className = 'px-2 py-0.5 rounded bg-surface border border-hairline font-mono text-xs text-zinc-200';
                 tugL.style.width = '50%';
                 tugR.style.width = '50%';
                 tugL.className = 'h-full bg-zinc-600 transition-all duration-500';
                 tugR.className = 'h-full bg-zinc-700 transition-all duration-500';
 
                 sbVal.innerText = '--';
-                sbVal.className = 'font-mono text-3xl font-extrabold text-zinc-400 tabular-nums';
+                sbVal.className = 'font-mono text-3xl font-extrabold text-zinc-200 tabular-nums';
                 sbStat.innerText = currentLang === 'th' ? '🔒 ซ่อนคะแนนจนกว่าจะส่งงาน' : '🔒 Hidden until submit/timeout';
 
                 setBreakdownBar('bdScale', '--', 35, 0);
@@ -2717,16 +2628,16 @@ socket.on('match:verdict', {
             } else {
                 pScoreEl.innerText = playerScore;
                 eScoreEl.innerText = enemyScore;
-                pScoreEl.className = 'font-mono text-xl xl:text-2xl font-extrabold text-blue-400 tabular-nums';
-                eScoreEl.className = 'font-mono text-xl xl:text-2xl font-extrabold text-rose-400 tabular-nums';
+                pScoreEl.className = 'font-mono text-xl xl:text-2xl font-extrabold text-blue-300 tabular-nums';
+                eScoreEl.className = 'font-mono text-xl xl:text-2xl font-extrabold text-rose-300 tabular-nums';
 
                 const diff = playerScore - enemyScore;
                 blindBadge.innerText = diff > 0
                     ? (currentLang === 'th' ? `ชนะ +${diff}` : `WIN +${diff}`)
                     : (diff < 0 ? (currentLang === 'th' ? `แพ้ ${diff}` : `LOSS ${diff}`) : (currentLang === 'th' ? 'เสมอ' : 'DRAW'));
                 blindBadge.className = diff > 0
-                    ? 'px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 font-mono text-[10px] font-bold text-emerald-300'
-                    : (diff < 0 ? 'px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/40 font-mono text-[10px] font-bold text-rose-300' : 'px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 font-mono text-[10px] font-bold text-amber-300');
+                    ? 'px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 font-mono text-xs font-bold text-emerald-200'
+                    : (diff < 0 ? 'px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/40 font-mono text-xs font-bold text-rose-200' : 'px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 font-mono text-xs font-bold text-amber-200');
 
                 const sum = playerScore + enemyScore;
                 const leftPct = sum === 0 ? 50 : Math.max(8, Math.min(92, Math.round((playerScore / sum) * 100)));
@@ -3207,7 +3118,7 @@ socket.on('match:verdict', {
             if (!container) return;
 
             if (!graphNodes || graphNodes.length === 0) {
-                container.innerHTML = `<div class="absolute inset-0 flex items-center justify-center text-xs font-mono text-zinc-500">${currentLang === 'th' ? 'กระดานว่าง — ไม่ได้วางอุปกรณ์' : 'Blank board — no components'}</div>`;
+                container.innerHTML = `<div class="absolute inset-0 flex items-center justify-center text-sm font-mono text-zinc-300">${currentLang === 'th' ? 'กระดานว่าง — ไม่ได้วางอุปกรณ์' : 'Blank board — no components'}</div>`;
                 return;
             }
 
@@ -3255,7 +3166,7 @@ socket.on('match:verdict', {
                 return `
                     <div style="left:${lx}px; top:${ly}px; width:${nw}px; height:${nh}px;"
                         class="absolute rounded-md bg-panel border ${hasAlert ? 'border-rose-500' : 'border-zinc-700'} px-1.5 flex items-center justify-center shadow">
-                        <span class="text-[10px] font-mono ${hasAlert ? 'text-rose-200' : 'text-zinc-100'} truncate text-center leading-tight">${escapeHtml(label)}</span>
+                        <span class="text-[11px] font-semibold font-mono ${hasAlert ? 'text-rose-200' : 'text-zinc-50'} truncate text-center leading-snug">${escapeHtml(label)}</span>
                     </div>
                 `;
             }).join('');
@@ -3338,25 +3249,25 @@ socket.on('match:verdict', {
 
             if (diff > 0) {
                 marginEl.innerText = `+${diff}`;
-                marginEl.className = 'font-mono text-[11px] font-bold text-emerald-300 mt-1';
+                marginEl.className = 'font-mono text-xs font-bold text-emerald-300 mt-1';
                 yPill.innerText = currentLang === 'th' ? '🏆 ผู้ชนะ' : '🏆 WINNER';
-                yPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/45 font-mono text-xs font-bold text-emerald-300';
+                yPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/45 font-mono text-xs font-bold text-emerald-200';
                 oPill.innerText = currentLang === 'th' ? 'รองชนะเลิศ' : 'RUNNER-UP';
-                oPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/40 font-mono text-xs font-bold text-rose-300';
+                oPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/40 font-mono text-xs font-bold text-rose-200';
             } else if (diff < 0) {
                 marginEl.innerText = `${diff}`;
-                marginEl.className = 'font-mono text-[11px] font-bold text-rose-300 mt-1';
+                marginEl.className = 'font-mono text-xs font-bold text-rose-300 mt-1';
                 yPill.innerText = currentLang === 'th' ? 'รองชนะเลิศ' : 'RUNNER-UP';
-                yPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/40 font-mono text-xs font-bold text-rose-300';
+                yPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/40 font-mono text-xs font-bold text-rose-200';
                 oPill.innerText = currentLang === 'th' ? '🏆 ผู้ชนะ' : '🏆 WINNER';
-                oPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/45 font-mono text-xs font-bold text-emerald-300';
+                oPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/45 font-mono text-xs font-bold text-emerald-200';
             } else {
                 marginEl.innerText = 'DRAW';
-                marginEl.className = 'font-mono text-[11px] font-bold text-amber-300 mt-1';
+                marginEl.className = 'font-mono text-xs font-bold text-amber-200 mt-1';
                 yPill.innerText = currentLang === 'th' ? '🤝 เสมอกัน' : '🤝 DRAW';
-                yPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 font-mono text-xs font-bold text-amber-300';
+                yPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 font-mono text-xs font-bold text-amber-200';
                 oPill.innerText = currentLang === 'th' ? '🤝 เสมอกัน' : '🤝 DRAW';
-                oPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 font-mono text-xs font-bold text-amber-300';
+                oPill.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 font-mono text-xs font-bold text-amber-200';
             }
 
             document.getElementById('sdYourBoardHeading').innerText = currentLang === 'th'
@@ -3390,17 +3301,17 @@ socket.on('match:verdict', {
                 const op = Math.round((cat.opp / cat.max) * 100);
                 return `
                     <div class="p-3 rounded-xl bg-panel border border-hairline space-y-2">
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="font-semibold text-zinc-200">${escapeHtml(cat.label)}</span>
-                            <span class="font-mono text-zinc-400">${cat.max} pts</span>
+                        <div class="flex items-center justify-between text-[13px]">
+                            <span class="font-semibold text-zinc-100">${escapeHtml(cat.label)}</span>
+                            <span class="font-mono text-xs text-zinc-300">${cat.max} pts</span>
                         </div>
-                        <div class="space-y-1.5 text-[11px] font-mono">
+                        <div class="space-y-1.5 text-xs font-mono">
                             <div class="flex items-center gap-2">
-                                <span class="w-10 text-blue-300 font-bold tabular-nums">${cat.you}/${cat.max}</span>
+                                <span class="w-10 shrink-0 text-blue-200 font-bold tabular-nums">${cat.you}/${cat.max}</span>
                                 <div class="flex-1 h-2 rounded-full bg-surface overflow-hidden"><div class="h-full bg-player rounded-full" style="width:${yp}%"></div></div>
                             </div>
                             <div class="flex items-center gap-2">
-                                <span class="w-10 text-rose-300 font-bold tabular-nums">${cat.opp}/${cat.max}</span>
+                                <span class="w-10 shrink-0 text-rose-200 font-bold tabular-nums">${cat.opp}/${cat.max}</span>
                                 <div class="flex-1 h-2 rounded-full bg-surface overflow-hidden"><div class="h-full bg-rival rounded-full" style="width:${op}%"></div></div>
                             </div>
                         </div>
@@ -3459,8 +3370,8 @@ socket.on('match:verdict', {
             }
 
             if (!graphNodes || graphNodes.length === 0) {
-                ctx.fillStyle = '#71717A';
-                ctx.font = '500 18px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#D4D4D8';
+                ctx.font = '600 18px "JetBrains Mono", "IBM Plex Sans Thai", monospace';
                 ctx.textAlign = 'center';
                 ctx.fillText(currentLang === 'th' ? 'กระดานว่าง (ไม่มีอุปกรณ์)' : 'Blank Board (No Nodes)', bx + bw / 2, by + bh / 2);
                 return;
@@ -3517,8 +3428,8 @@ socket.on('match:verdict', {
                 ctx.lineWidth = hasAlert ? 2.2 : 1.5;
                 ctx.stroke();
 
-                ctx.fillStyle = hasAlert ? '#FECDD3' : '#F4F4F5';
-                ctx.font = `600 ${Math.max(11, Math.round(13 * scale))}px "JetBrains Mono", monospace`;
+                ctx.fillStyle = hasAlert ? '#FECDD3' : '#FAFAFA';
+                ctx.font = `600 ${Math.max(12, Math.round(14 * scale))}px "JetBrains Mono", "IBM Plex Sans Thai", monospace`;
                 drawTruncatedText(ctx, label, nx + nw / 2, ny + nh / 2 + 4, nw - 12, 'center');
             });
         }
@@ -3564,13 +3475,13 @@ socket.on('match:verdict', {
             ctx.fillStyle = '#F4F4F5';
             ctx.font = '800 26px "IBM Plex Sans Thai", Inter, sans-serif';
             ctx.fillText('ArchDuel — Match Verdict Card', 108, 48);
-            ctx.fillStyle = '#A1A1AA';
-            ctx.font = '500 15px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#D4D4D8';
+            ctx.font = '500 15px "JetBrains Mono", "IBM Plex Sans Thai", monospace';
             drawTruncatedText(ctx, `${m.shortLabel[currentLang]}  ·  ${d.title[currentLang]}  ·  ${scen.title[currentLang]}`, 108, 72, 1120, 'left');
 
             ctx.textAlign = 'right';
-            ctx.fillStyle = '#71717A';
-            ctx.font = '500 14px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#A1A1AA';
+            ctx.font = '500 14px "JetBrains Mono", "IBM Plex Sans Thai", monospace';
             const stamp = new Date().toLocaleString(currentLang === 'th' ? 'th-TH' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' });
             ctx.fillText(stamp, W - 48, 52);
 
@@ -3584,7 +3495,7 @@ socket.on('match:verdict', {
             ctx.lineWidth = 2;
             ctx.stroke();
 
-            const leftStatus = diff > 0 ? (currentLang === 'th' ? '🏆 WINNER' : '🏆 WINNER') : (diff < 0 ? (currentLang === 'th' ? 'RUNNER-UP' : 'RUNNER-UP') : 'DRAW');
+            const leftStatus = diff > 0 ? '🏆 WINNER' : (diff < 0 ? 'RUNNER-UP' : 'DRAW');
             ctx.fillStyle = diff > 0 ? '#34D399' : (diff < 0 ? '#FB7185' : '#FBBF24');
             ctx.font = '700 15px "JetBrains Mono", monospace';
             ctx.textAlign = 'left';
@@ -3592,8 +3503,8 @@ socket.on('match:verdict', {
             ctx.fillStyle = '#93C5FD';
             ctx.font = '600 14px "JetBrains Mono", monospace';
             drawTruncatedText(ctx, `${TRACK_RULES[currentTrack].short} · ${m.tracks[currentTrack].title[currentLang]}`, 74, cardY + 80, 280, 'left');
-            ctx.fillStyle = '#A1A1AA';
-            ctx.font = '500 14px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#D4D4D8';
+            ctx.font = '500 14px "JetBrains Mono", "IBM Plex Sans Thai", monospace';
             ctx.fillText(`${formatMoney(yourEval.totalCost, 'short')} · p99 ~${yourEval.nodeCount ? yourEval.p99 + 'ms' : '--'}`, 74, cardY + 112);
 
             drawRoundedRect(ctx, 566, cardY + 26, 136, 96, 14);
@@ -3663,8 +3574,8 @@ socket.on('match:verdict', {
             ctx.fillStyle = '#FDA4AF';
             ctx.font = '600 14px "JetBrains Mono", monospace';
             drawTruncatedText(ctx, `${TRACK_RULES[oppData.track].short} · ${m.tracks[oppData.track].title[currentLang]}`, rx + cardW - 26, cardY + 80, 260, 'right');
-            ctx.fillStyle = '#A1A1AA';
-            ctx.font = '500 14px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#D4D4D8';
+            ctx.font = '500 14px "JetBrains Mono", "IBM Plex Sans Thai", monospace';
             ctx.fillText(`${formatMoney(oppEval.totalCost, 'short')} · p99 ~${oppEval.nodeCount ? oppEval.p99 + 'ms' : '--'}`, rx + cardW - 26, cardY + 112);
 
             // Side-by-side mini boards
@@ -3705,13 +3616,13 @@ socket.on('match:verdict', {
                 const gw = 696;
 
                 ctx.textAlign = 'left';
-                ctx.fillStyle = '#E4E4E7';
-                ctx.font = '600 15px "IBM Plex Sans Thai", Inter, sans-serif';
+                ctx.fillStyle = '#F4F4F5';
+                ctx.font = '600 16px "IBM Plex Sans Thai", Inter, sans-serif';
                 ctx.fillText(c.label, gx, gy);
 
                 // Player bar
                 ctx.fillStyle = '#93C5FD';
-                ctx.font = '700 14px "JetBrains Mono", monospace';
+                ctx.font = '700 15px "JetBrains Mono", monospace';
                 ctx.fillText(`${c.you}/${c.max}`, gx, gy + 24);
                 drawRoundedRect(ctx, gx + 68, gy + 12, gw - 68, 12, 6);
                 ctx.fillStyle = '#27272A';
@@ -3737,7 +3648,7 @@ socket.on('match:verdict', {
 
             // Footer watermark
             ctx.textAlign = 'center';
-            ctx.fillStyle = '#71717A';
+            ctx.fillStyle = '#A1A1AA';
             ctx.font = '500 14px "JetBrains Mono", monospace';
             ctx.fillText('ArchDuel · 1v1 System Architecture Arena · Deterministic 0–100 Engine', W / 2, 1002);
 
@@ -3799,10 +3710,10 @@ socket.on('match:verdict', {
             const isOnline = mode === 'online';
             soloBtn.className = !isOnline
                 ? 'text-left p-3.5 rounded-xl bg-canvas border-2 border-blue-500 transition flex items-center justify-between gap-3'
-                : 'text-left p-3.5 rounded-xl bg-canvas border border-hairline hover:border-zinc-500 transition flex items-center justify-between gap-3 opacity-80';
+                : 'text-left p-3.5 rounded-xl bg-canvas border border-hairline hover:border-zinc-500 transition flex items-center justify-between gap-3 opacity-95';
             onlineBtn.className = isOnline
                 ? 'text-left p-3.5 rounded-xl bg-canvas border-2 border-emerald-500 transition flex items-center justify-between gap-3'
-                : 'text-left p-3.5 rounded-xl bg-canvas border border-hairline hover:border-emerald-500/60 transition flex items-center justify-between gap-3 opacity-80';
+                : 'text-left p-3.5 rounded-xl bg-canvas border border-hairline hover:border-emerald-500/60 transition flex items-center justify-between gap-3 opacity-95';
 
             soloTag.innerText = !isOnline ? 'ACTIVE' : 'SOLO';
             onlineTag.innerText = isOnline ? 'ACTIVE' : 'REALTIME';
@@ -4224,7 +4135,7 @@ socket.on('match:verdict', {
             const setBadge = (text, cls) => {
                 if (!badge) return;
                 badge.classList.remove('hidden');
-                badge.className = `px-2.5 py-1 rounded-lg border font-mono text-[11px] flex items-center gap-1.5 ${cls}`;
+                badge.className = `px-2.5 py-1 rounded-lg border font-mono text-xs flex items-center gap-1.5 ${cls}`;
                 badge.innerText = text;
             };
 
@@ -4359,11 +4270,11 @@ socket.on('match:verdict', {
             const isRanks = tab === 'ranks';
 
             rBtn.className = isRanks
-                ? 'px-3 py-2 text-xs font-semibold border-b-2 border-amber-400 text-amber-200'
-                : 'px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-zinc-400 hover:text-zinc-200';
+                ? 'px-3 py-2 text-[13px] font-semibold border-b-2 border-amber-400 text-amber-200'
+                : 'px-3 py-2 text-[13px] font-semibold border-b-2 border-transparent text-zinc-300 hover:text-zinc-100';
             hBtn.className = !isRanks
-                ? 'px-3 py-2 text-xs font-semibold border-b-2 border-blue-400 text-blue-200'
-                : 'px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-zinc-400 hover:text-zinc-200';
+                ? 'px-3 py-2 text-[13px] font-semibold border-b-2 border-blue-400 text-blue-200'
+                : 'px-3 py-2 text-[13px] font-semibold border-b-2 border-transparent text-zinc-300 hover:text-zinc-100';
 
             rPanel.classList.toggle('hidden', !isRanks);
             hPanel.classList.toggle('hidden', isRanks);
@@ -4397,18 +4308,18 @@ socket.on('match:verdict', {
 
                 const ranks = ranksRes.data || [];
                 if (ranks.length === 0) {
-                    ranksBody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-zinc-400 font-mono">ยังไม่มีข้อมูลอันดับ — ลองเล่นและกดส่งงานแมตช์แรกได้เลย!</td></tr>`;
+                    ranksBody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-zinc-300 font-mono">ยังไม่มีข้อมูลอันดับ — ลองเล่นและกดส่งงานแมตช์แรกได้เลย!</td></tr>`;
                 } else {
                     ranksBody.innerHTML = ranks.map((r, i) => {
                         const rankIcon = i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : String(i + 1)));
                         return `
                             <tr class="hover:bg-surface/50 transition">
-                                <td class="py-2.5 px-3 font-mono font-bold text-zinc-200">${rankIcon}</td>
+                                <td class="py-2.5 px-3 font-mono font-bold text-zinc-100">${rankIcon}</td>
                                 <td class="py-2.5 px-3 font-bold text-zinc-50">${escapeHtml(r.player_name)}</td>
                                 <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-300">${r.wins}</td>
-                                <td class="py-2.5 px-3 text-right font-mono text-zinc-300">${r.matches_played}</td>
-                                <td class="py-2.5 px-3 text-right font-mono text-blue-300">${r.avg_score}</td>
-                                <td class="py-2.5 px-3 text-right font-mono font-semibold text-amber-300">${r.best_score}/100</td>
+                                <td class="py-2.5 px-3 text-right font-mono text-zinc-200">${r.matches_played}</td>
+                                <td class="py-2.5 px-3 text-right font-mono text-blue-200">${r.avg_score}</td>
+                                <td class="py-2.5 px-3 text-right font-mono font-semibold text-amber-200">${r.best_score}/100</td>
                             </tr>
                         `;
                     }).join('');
@@ -4416,30 +4327,30 @@ socket.on('match:verdict', {
 
                 const hist = histRes.data || [];
                 if (hist.length === 0) {
-                    histBody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-zinc-400 font-mono">ยังไม่มีประวัติแมตช์ที่บันทึกไว้</td></tr>`;
+                    histBody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-zinc-300 font-mono">ยังไม่มีประวัติแมตช์ที่บันทึกไว้</td></tr>`;
                 } else {
                     histBody.innerHTML = hist.map((m) => {
                         const modeObj = GAME_MODES[m.it_mode];
                         const modeLbl = modeObj ? modeObj.shortLabel[currentLang] : m.it_mode;
                         const dt = m.created_at ? new Date(m.created_at).toLocaleString(currentLang === 'th' ? 'th-TH' : 'en-US', { dateStyle: 'short', timeStyle: 'short' }) : '';
                         const playBadge = m.play_mode === 'online'
-                            ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-mono">ONLINE</span>'
-                            : '<span class="px-1.5 py-0.5 rounded bg-surface text-zinc-400 text-[10px] font-mono">SOLO</span>';
+                            ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-200 text-[11px] font-mono">ONLINE</span>'
+                            : '<span class="px-1.5 py-0.5 rounded bg-surface text-zinc-200 text-[11px] font-mono">SOLO</span>';
                         const winnerTxt = m.winner_name ? escapeHtml(m.winner_name) : (currentLang === 'th' ? 'เสมอ' : 'Draw');
                         return `
                             <tr class="hover:bg-surface/50 transition">
                                 <td class="py-2.5 px-3">
-                                    <div class="font-semibold text-zinc-100 flex items-center gap-1.5">${escapeHtml(modeLbl)} ${playBadge}</div>
-                                    <div class="font-mono text-[10px] text-zinc-400 uppercase">${escapeHtml(m.difficulty)}</div>
+                                    <div class="font-semibold text-zinc-50 flex items-center gap-1.5">${escapeHtml(modeLbl)} ${playBadge}</div>
+                                    <div class="font-mono text-xs text-zinc-300 uppercase">${escapeHtml(m.difficulty)}</div>
                                 </td>
-                                <td class="py-2.5 px-3 text-zinc-200">
-                                    <span class="text-blue-300 font-semibold">${escapeHtml(m.host_name)}</span>
-                                    <span class="text-zinc-500 mx-1">vs</span>
-                                    <span class="text-rose-300 font-semibold">${escapeHtml(m.guest_name)}</span>
+                                <td class="py-2.5 px-3 text-zinc-100">
+                                    <span class="text-blue-200 font-semibold">${escapeHtml(m.host_name)}</span>
+                                    <span class="text-zinc-300 mx-1">vs</span>
+                                    <span class="text-rose-200 font-semibold">${escapeHtml(m.guest_name)}</span>
                                 </td>
-                                <td class="py-2.5 px-3 text-center font-mono font-bold text-zinc-100">${m.host_score} - ${m.guest_score}</td>
+                                <td class="py-2.5 px-3 text-center font-mono font-bold text-zinc-50">${m.host_score} - ${m.guest_score}</td>
                                 <td class="py-2.5 px-3 font-semibold text-emerald-300">${winnerTxt}</td>
-                                <td class="py-2.5 px-3 text-right font-mono text-[11px] text-zinc-400">${escapeHtml(dt)}</td>
+                                <td class="py-2.5 px-3 text-right font-mono text-xs text-zinc-300">${escapeHtml(dt)}</td>
                             </tr>
                         `;
                     }).join('');
@@ -4474,41 +4385,18 @@ socket.on('match:verdict', {
         }
 
         // =====================================================================
-        // P. BLUEPRINT MODAL, LIVE FEED & TOAST UTILITIES
+        // P. LIVE FEED & TOAST UTILITIES
         // =====================================================================
-        function openBlueprintModal() {
-            document.getElementById('blueprintModal').classList.remove('hidden');
-        }
-
-        function closeBlueprintModal() {
-            document.getElementById('blueprintModal').classList.add('hidden');
-        }
-
-        function switchBlueprintTab(tab) {
-            const tabs = ['arch', 'db', 'ws'];
-            tabs.forEach((k) => {
-                const btn = document.getElementById('bpTab' + k.charAt(0).toUpperCase() + k.slice(1));
-                const content = document.getElementById('bpContent' + k.charAt(0).toUpperCase() + k.slice(1));
-                const active = k === tab;
-                if (btn) {
-                    btn.className = active
-                        ? 'px-3 py-2 text-xs font-semibold border-b-2 border-blue-500 text-blue-300'
-                        : 'px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-zinc-400 hover:text-zinc-200';
-                }
-                if (content) content.classList.toggle('hidden', !active);
-            });
-        }
-
         function pushFeed(text, kind) {
             const list = document.getElementById('liveFeedList');
             if (!list) return;
             const now = new Date();
             const ts = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-            const colorClass = kind === 'rival' ? 'text-rose-300' : (kind === 'warn' ? 'text-amber-300' : (kind === 'info' ? 'text-blue-200' : 'text-zinc-400'));
+            const colorClass = kind === 'rival' ? 'text-rose-200' : (kind === 'warn' ? 'text-amber-200' : (kind === 'info' ? 'text-blue-100' : 'text-zinc-200'));
 
             const item = document.createElement('div');
             item.className = `px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline/70 flex items-start justify-between gap-2 ${colorClass}`;
-            item.innerHTML = `<span class="leading-snug">${escapeHtml(text)}</span><span class="font-mono text-[10px] text-zinc-500 shrink-0">${ts}</span>`;
+            item.innerHTML = `<span class="leading-snug">${escapeHtml(text)}</span><span class="font-mono text-[11px] text-zinc-400 shrink-0">${ts}</span>`;
             list.prepend(item);
 
             while (list.children.length > 25) {
@@ -4559,7 +4447,6 @@ socket.on('match:verdict', {
                     closeEditNameModal();
                     closeLeaderboardModal();
                     closePngPreviewModal();
-                    closeBlueprintModal();
                 } else if (e.key === 'Enter' && !document.getElementById('editNameModal').classList.contains('hidden')) {
                     saveQuickName();
                 }
